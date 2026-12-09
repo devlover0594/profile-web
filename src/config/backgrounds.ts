@@ -177,7 +177,6 @@ export function resolveBackground(
           backgroundSize: 'cover, cover',
           backgroundPosition: 'center, center',
           backgroundRepeat: 'no-repeat, no-repeat',
-          backgroundAttachment: 'fixed, fixed',
         },
         className: '',
       };

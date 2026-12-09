@@ -66,7 +66,7 @@ export function PublicSite({ data }: PublicSiteProps) {
       data-loading-effect={config.animLoadingEffect}
       data-entrance={config.animEntranceEffect}
       data-hero-effect={config.animHeroImageEffect}
-      className={`min-h-screen flex flex-col overflow-x-clip transition-colors ${theme.pageBg}`}
+      className={`min-h-dvh flex flex-col overflow-x-clip transition-colors ${theme.pageBg}`}
     >
       <BackgroundLayer config={config} theme={theme} />
 

@@ -28,6 +28,7 @@ export function PublicHeader({
     { label: 'Berita', href: '#sec-news', kind: 'news' },
     { label: 'Video', href: '#sec-videos', kind: 'videos' },
     { label: 'Kegiatan', href: '#sec-activities', kind: 'activities' },
+    { label: 'Guru & Staf', href: '#sec-teachers', kind: 'teachers' },
   ];
 
   const visibleKinds = new Set(

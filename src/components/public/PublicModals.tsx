@@ -21,11 +21,11 @@ function ModalWrapper({ title, onClose, theme, children }: ModalWrapperProps) {
       role="dialog"
       aria-modal="true"
       aria-label={title}
-      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto"
       onClick={onClose}
     >
       <div
-        className={`w-full max-w-3xl max-h-[90vh] overflow-y-auto p-6 sm:p-8 relative ${
+        className={`w-full max-w-3xl max-h-[92dvh] sm:max-h-[90vh] overflow-y-auto p-5 sm:p-8 relative ${
           theme.isDark
             ? 'bg-[#131C2B] text-[#F1F5F9] border border-slate-700 rounded-2xl'
             : 'bg-white text-slate-900 border border-slate-200 rounded-2xl shadow-2xl'
