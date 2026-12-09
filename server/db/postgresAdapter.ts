@@ -9,6 +9,7 @@ import type {
   PpdbInquiry,
   SchoolDataState,
   SiteConfig,
+  Teacher,
   VideoItem,
 } from '../../src/types/school.ts';
 import { normalizeSiteConfig } from '../../src/utils/animationHelpers.ts';
@@ -98,6 +99,16 @@ export class PostgresDatabaseAdapter implements DatabaseRepository {
         achievement TEXT NOT NULL,
         sort_order INTEGER NOT NULL
       );
+      CREATE TABLE IF NOT EXISTS teachers (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        role TEXT NOT NULL,
+        subject TEXT NOT NULL,
+        education TEXT NOT NULL,
+        photo_url TEXT NOT NULL,
+        is_staff BOOLEAN NOT NULL,
+        sort_order INTEGER NOT NULL
+      );
       CREATE TABLE IF NOT EXISTS media (
         id TEXT PRIMARY KEY,
         name TEXT NOT NULL,
@@ -150,12 +161,13 @@ export class PostgresDatabaseAdapter implements DatabaseRepository {
       ? normalizeSiteConfig(rawCfg, DEFAULT_SCHOOL_DATA.config)
       : DEFAULT_SCHOOL_DATA.config;
 
-    const [secRes, majRes, newsRes, vidRes, actRes, medRes] = await Promise.all([
+    const [secRes, majRes, newsRes, vidRes, actRes, teachRes, medRes] = await Promise.all([
       pool.query('SELECT * FROM sections ORDER BY sort_order ASC'),
       pool.query('SELECT * FROM majors ORDER BY sort_order ASC'),
       pool.query('SELECT * FROM news ORDER BY sort_order ASC'),
       pool.query('SELECT * FROM videos ORDER BY sort_order ASC'),
       pool.query('SELECT * FROM activities ORDER BY sort_order ASC'),
+      pool.query('SELECT * FROM teachers ORDER BY sort_order ASC'),
       pool.query('SELECT * FROM media ORDER BY created_ts DESC'),
     ]);
 
@@ -213,6 +225,16 @@ export class PostgresDatabaseAdapter implements DatabaseRepository {
         descriptionHtml: String(r.description_html),
         imageUrl: String(r.image_url),
         achievement: String(r.achievement),
+        order: Number(r.sort_order),
+      })),
+      teachers: teachRes.rows.map((r) => ({
+        id: String(r.id),
+        name: String(r.name),
+        role: String(r.role),
+        subject: String(r.subject),
+        education: String(r.education),
+        photoUrl: String(r.photo_url),
+        isStaff: Boolean(r.is_staff),
         order: Number(r.sort_order),
       })),
       media: medRes.rows.map((r) => ({
@@ -403,6 +425,35 @@ export class PostgresDatabaseAdapter implements DatabaseRepository {
     await this.getPool().query('DELETE FROM activities WHERE id = $1', [id]);
   }
 
+  async upsertTeacher(item: Teacher): Promise<void> {
+    await this.getPool().query(
+      `INSERT INTO teachers (id, name, role, subject, education, photo_url, is_staff, sort_order)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+       ON CONFLICT (id) DO UPDATE SET
+         name = EXCLUDED.name,
+         role = EXCLUDED.role,
+         subject = EXCLUDED.subject,
+         education = EXCLUDED.education,
+         photo_url = EXCLUDED.photo_url,
+         is_staff = EXCLUDED.is_staff,
+         sort_order = EXCLUDED.sort_order`,
+      [
+        clipStr(item.id, 128),
+        clipStr(item.name, 140),
+        clipStr(item.role, 120),
+        clipStr(item.subject, 140),
+        clipStr(item.education, 120),
+        safeUrl(item.photoUrl, 500),
+        Boolean(item.isStaff),
+        Number(item.order) || 0,
+      ]
+    );
+  }
+
+  async deleteTeacher(id: string): Promise<void> {
+    await this.getPool().query('DELETE FROM teachers WHERE id = $1', [id]);
+  }
+
   async upsertMedia(item: MediaItem): Promise<void> {
     await this.getPool().query(
       `INSERT INTO media (id, name, kind, url, storage_path, mime_type, size_bytes, created_at, created_ts)
@@ -500,6 +551,7 @@ export class PostgresDatabaseAdapter implements DatabaseRepository {
     for (const n of data.news) await this.upsertNews(n);
     for (const v of data.videos) await this.upsertVideo(v);
     for (const a of data.activities) await this.upsertActivity(a);
+    for (const t of data.teachers || []) await this.upsertTeacher(t);
     for (const med of data.media || []) await this.upsertMedia(med);
   }
 

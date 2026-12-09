@@ -21,6 +21,7 @@ import {
   Sun,
   Trash2,
   Trophy,
+  Users,
   X,
 } from 'lucide-react';
 import { LAYOUT_STYLES, THEME_CONCEPTS } from '../../config/themes';
@@ -42,6 +43,7 @@ import {
   deleteMajorFromFirestore,
   deleteNewsFromFirestore,
   deleteSectionFromFirestore,
+  deleteTeacherFromFirestore,
   deleteVideoFromFirestore,
   loadInquiriesFromFirestore,
   saveLocalPreviewData,
@@ -52,6 +54,7 @@ import {
   upsertActivityToFirestore,
   upsertMajorToFirestore,
   upsertNewsToFirestore,
+  upsertTeacherToFirestore,
   upsertVideoToFirestore,
 } from '../../lib/schoolService';
 import {
@@ -62,6 +65,7 @@ import {
   deleteMediaFromServer,
   deleteNewsFromServer,
   deleteSectionFromServer,
+  deleteTeacherFromServer,
   deleteVideoFromServer,
   fetchServerAuthStatus,
   loadInquiriesFromServer,
@@ -69,6 +73,7 @@ import {
   reorderActivitiesOnServer,
   reorderMajorsOnServer,
   reorderNewsOnServer,
+  reorderTeachersOnServer,
   reorderVideosOnServer,
   saveSectionsToServer,
   saveSiteConfigToServer,
@@ -79,6 +84,7 @@ import {
   upsertMajorToServer,
   upsertMediaToServer,
   upsertNewsToServer,
+  upsertTeacherToServer,
   upsertVideoToServer,
 } from '../../lib/serverApi';
 import {
@@ -91,6 +97,7 @@ import {
   PpdbInquiry,
   SchoolDataState,
   SiteConfig,
+  Teacher,
   VideoItem,
 } from '../../types/school';
 import { AdminAppearanceTab } from './AdminAppearanceTab';
@@ -100,6 +107,7 @@ import {
   MediaSelectField,
   NewsManagerTab,
   SectionsManagerTab,
+  TeachersManagerTab,
   VideosManagerTab,
 } from './AdminContentTabs';
 import { AdminDatabaseTab } from './AdminDatabaseTab';
@@ -116,6 +124,7 @@ type AdminTab =
   | 'news'
   | 'videos'
   | 'activities'
+  | 'teachers'
   | 'storage'
   | 'database'
   | 'appearance'
@@ -607,6 +616,50 @@ export function AdminPortal({
     );
   };
 
+  const handleSaveTeacher = async (item: Teacher) => {
+    const exists = data.teachers.some((t) => t.id === item.id);
+    const nextTeachers = exists
+      ? data.teachers.map((t) => (t.id === item.id ? item : t))
+      : [...data.teachers, item];
+    await commitState(
+      { ...data, teachers: nextTeachers },
+      {
+        firestore: () => upsertTeacherToFirestore(item),
+        server: () => upsertTeacherToServer(item),
+      },
+      'Data guru / staf disimpan'
+    );
+  };
+
+  const handleDeleteTeacher = async (id: string) => {
+    const nextTeachers = data.teachers
+      .filter((t) => t.id !== id)
+      .map((t, i) => ({ ...t, order: i }));
+    await commitState(
+      { ...data, teachers: nextTeachers },
+      {
+        firestore: () => deleteTeacherFromFirestore(id),
+        server: () => deleteTeacherFromServer(id),
+      },
+      'Data guru / staf dihapus'
+    );
+  };
+
+  const handleReorderTeachers = async (nextTeachers: Teacher[]) => {
+    await commitState(
+      { ...data, teachers: nextTeachers },
+      {
+        firestore: async () => {
+          for (const t of nextTeachers) {
+            await upsertTeacherToFirestore(t);
+          }
+        },
+        server: () => reorderTeachersOnServer(nextTeachers),
+      },
+      'Urutan guru / staf diperbarui'
+    );
+  };
+
   const handleSyncSeedToDatabase = async () => {
     if (!isLiveAuthorized) return;
     setSaving(true);
@@ -830,6 +883,11 @@ export function AdminPortal({
       id: 'activities',
       label: 'Kegiatan Sekolah',
       icon: <Trophy className="w-4 h-4" aria-hidden="true" />,
+    },
+    {
+      id: 'teachers',
+      label: 'Guru & Staf',
+      icon: <Users className="w-4 h-4" aria-hidden="true" />,
     },
     {
       id: 'storage',
@@ -1439,6 +1497,16 @@ export function AdminPortal({
               onSaveActivity={handleSaveActivity}
               onDeleteActivity={handleDeleteActivity}
               onReorderActivities={handleReorderActivities}
+            />
+          )}
+
+          {activeTab === 'teachers' && (
+            <TeachersManagerTab
+              teachers={data.teachers}
+              mediaItems={data.media}
+              onSaveTeacher={handleSaveTeacher}
+              onDeleteTeacher={handleDeleteTeacher}
+              onReorderTeachers={handleReorderTeachers}
             />
           )}
 

@@ -9,6 +9,7 @@ import type {
   PpdbInquiry,
   SchoolDataState,
   SiteConfig,
+  Teacher,
   VideoItem,
 } from '../types/school';
 
@@ -230,6 +231,26 @@ export async function reorderActivitiesOnServer(items: ActivityItem[]): Promise<
 
 export async function deleteActivityFromServer(id: string): Promise<void> {
   await apiRequest(`/api/admin/activities/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  }, true);
+}
+
+export async function upsertTeacherToServer(item: Teacher): Promise<void> {
+  await apiRequest(`/api/admin/teachers/${encodeURIComponent(item.id)}`, {
+    method: 'PUT',
+    body: JSON.stringify(item),
+  }, true);
+}
+
+export async function reorderTeachersOnServer(items: Teacher[]): Promise<void> {
+  await apiRequest('/api/admin/teachers-reorder', {
+    method: 'PUT',
+    body: JSON.stringify({ items }),
+  }, true);
+}
+
+export async function deleteTeacherFromServer(id: string): Promise<void> {
+  await apiRequest(`/api/admin/teachers/${encodeURIComponent(id)}`, {
     method: 'DELETE',
   }, true);
 }

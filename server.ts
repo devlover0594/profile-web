@@ -23,6 +23,7 @@ import type {
   PpdbInquiry,
   SchoolDataState,
   SiteConfig,
+  Teacher,
   VideoItem,
 } from './src/types/school.ts';
 
@@ -448,6 +449,39 @@ async function startServer(): Promise<void> {
       res.json({ ok: true });
     } catch (err) {
       res.status(500).json({ error: err instanceof Error ? err.message : 'Gagal menghapus kegiatan.' });
+    }
+  });
+
+  app.put('/api/admin/teachers/:id', requireAdminToken, async (req: Request, res: Response) => {
+    try {
+      const item = { ...(req.body as Teacher), id: String(req.params.id) };
+      await dbManager.getRepository().upsertTeacher(item);
+      res.json({ ok: true });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Gagal menyimpan guru/staf.' });
+    }
+  });
+
+  app.put('/api/admin/teachers-reorder', requireAdminToken, async (req: Request, res: Response) => {
+    try {
+      const items = (req.body as { items?: Teacher[] })?.items;
+      if (!Array.isArray(items)) {
+        res.status(400).json({ error: 'Payload urutan guru/staf tidak valid.' });
+        return;
+      }
+      for (const t of items) await dbManager.getRepository().upsertTeacher(t);
+      res.json({ ok: true });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Gagal mengurutkan guru/staf.' });
+    }
+  });
+
+  app.delete('/api/admin/teachers/:id', requireAdminToken, async (req: Request, res: Response) => {
+    try {
+      await dbManager.getRepository().deleteTeacher(String(req.params.id));
+      res.json({ ok: true });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Gagal menghapus guru/staf.' });
     }
   });
 

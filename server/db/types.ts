@@ -7,6 +7,7 @@ import type {
   PpdbInquiry,
   SchoolDataState,
   SiteConfig,
+  Teacher,
   VideoItem,
 } from '../../src/types/school.ts';
 
@@ -25,6 +26,8 @@ export interface DatabaseRepository {
   deleteVideo(id: string): Promise<void>;
   upsertActivity(item: ActivityItem): Promise<void>;
   deleteActivity(id: string): Promise<void>;
+  upsertTeacher(item: Teacher): Promise<void>;
+  deleteTeacher(id: string): Promise<void>;
   upsertMedia(item: MediaItem): Promise<void>;
   deleteMedia(id: string): Promise<void>;
   createInquiry(input: Omit<PpdbInquiry, 'id' | 'status' | 'createdAt'>): Promise<PpdbInquiry>;

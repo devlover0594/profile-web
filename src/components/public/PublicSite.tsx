@@ -22,6 +22,7 @@ import {
   PpdbInquiryModal,
   VideoPlayerModal,
 } from './PublicModals';
+import { TeachersSection } from './TeachersSection';
 import { VideosSection } from './VideosSection';
 import { UserAccountModal } from './UserAccountModal';
 
@@ -30,7 +31,7 @@ interface PublicSiteProps {
 }
 
 export function PublicSite({ data }: PublicSiteProps) {
-  const { config, sections, majors, news, videos, activities } = data;
+  const { config, sections, majors, news, videos, activities, teachers } = data;
   const theme = THEME_CONCEPTS[config.themeConcept] || THEME_CONCEPTS.parallax;
   const layoutStyle = config.layoutStyle || 'hero-featured';
 
@@ -150,6 +151,17 @@ export function PublicSite({ data }: PublicSiteProps) {
                   theme={theme}
                   layoutStyle={layoutStyle}
                   onSelectActivity={setSelectedActivity}
+                />
+              );
+            case 'teachers':
+              return (
+                <TeachersSection
+                  key={sec.id}
+                  section={sec}
+                  teachers={teachers}
+                  config={config}
+                  theme={theme}
+                  layoutStyle={layoutStyle}
                 />
               );
             case 'contact':

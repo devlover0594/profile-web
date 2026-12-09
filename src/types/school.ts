@@ -46,6 +46,7 @@ export type SectionKind =
   | 'news'
   | 'videos'
   | 'activities'
+  | 'teachers'
   | 'contact';
 
 export interface SiteConfig {
@@ -142,6 +143,17 @@ export interface ActivityItem {
   order: number;
 }
 
+export interface Teacher {
+  id: string;
+  name: string;
+  role: string;
+  subject: string;
+  education: string;
+  photoUrl: string;
+  isStaff: boolean;
+  order: number;
+}
+
 export type AccountType = 'calon-siswa' | 'orang-tua' | 'alumni' | 'umum';
 
 export interface UserProfile {
@@ -188,6 +200,7 @@ export interface SchoolDataState {
   news: NewsArticle[];
   videos: VideoItem[];
   activities: ActivityItem[];
+  teachers: Teacher[];
   media: MediaItem[];
 }
 

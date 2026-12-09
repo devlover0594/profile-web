@@ -24,6 +24,7 @@ import {
   PpdbInquiry,
   SchoolDataState,
   SiteConfig,
+  Teacher,
   VideoItem,
 } from '../types/school';
 import { normalizeSiteConfig } from '../utils/animationHelpers';
@@ -123,6 +124,7 @@ export async function loadSchoolData(): Promise<{
       newsSnap,
       videosSnap,
       activitiesSnap,
+      teachersSnap,
       mediaSnap,
     ] = await Promise.all([
       getDocs(query(collection(db, 'sections'), orderBy('order', 'asc'), limit(20))),
@@ -130,6 +132,7 @@ export async function loadSchoolData(): Promise<{
       getDocs(query(collection(db, 'news'), orderBy('order', 'asc'), limit(50))),
       getDocs(query(collection(db, 'videos'), orderBy('order', 'asc'), limit(30))),
       getDocs(query(collection(db, 'activities'), orderBy('order', 'asc'), limit(30))),
+      getDocs(query(collection(db, 'teachers'), orderBy('order', 'asc'), limit(120))),
       getDocs(query(collection(db, 'media'), limit(100))),
     ]);
 
@@ -170,6 +173,13 @@ export async function loadSchoolData(): Promise<{
           ...(d.data() as Omit<ActivityItem, 'id'>),
         }));
 
+    const teachers: Teacher[] = teachersSnap.empty
+      ? DEFAULT_SCHOOL_DATA.teachers
+      : teachersSnap.docs.map((d) => ({
+          id: d.id,
+          ...(d.data() as Omit<Teacher, 'id'>),
+        }));
+
     const media: MediaItem[] = mediaSnap.docs.map((d) => {
       const raw = d.data();
       return {
@@ -186,19 +196,20 @@ export async function loadSchoolData(): Promise<{
       };
     });
 
-    return {
-      data: {
-        config: normalizeSiteConfig(configData, DEFAULT_SCHOOL_DATA.config),
-        sections,
-        majors,
-        news,
-        videos,
-        activities,
-        media,
-      },
-      source: 'firestore',
-      status: bootstrapStatus,
-    };
+      return {
+        data: {
+          config: normalizeSiteConfig(configData, DEFAULT_SCHOOL_DATA.config),
+          sections,
+          majors,
+          news,
+          videos,
+          activities,
+          teachers,
+          media,
+        },
+        source: 'firestore',
+        status: bootstrapStatus,
+      };
   } catch (error) {
     console.warn('Fallback ke data default sekolah:', error);
     return { data: DEFAULT_SCHOOL_DATA, source: 'seed', status: bootstrapStatus };
@@ -313,6 +324,19 @@ export async function seedAllToFirestore(data: SchoolDataState): Promise<void> {
         imageUrl: clip(a.imageUrl, 500),
         achievement: clip(a.achievement, 200),
         order: a.order,
+        updatedAt: serverTimestamp(),
+      });
+    }
+
+    for (const t of data.teachers || []) {
+      batch.set(doc(db, 'teachers', t.id), {
+        name: clip(t.name, 140),
+        role: clip(t.role, 120),
+        subject: clip(t.subject, 140),
+        education: clip(t.education, 120),
+        photoUrl: clip(t.photoUrl, 500),
+        isStaff: Boolean(t.isStaff),
+        order: t.order,
         updatedAt: serverTimestamp(),
       });
     }
@@ -469,6 +493,33 @@ export async function deleteActivityFromFirestore(id: string): Promise<void> {
   const path = `activities/${id}`;
   try {
     await deleteDoc(doc(db, 'activities', id));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function upsertTeacherToFirestore(item: Teacher): Promise<void> {
+  const path = `teachers/${item.id}`;
+  try {
+    await setDoc(doc(db, 'teachers', item.id), {
+      name: clip(item.name, 140),
+      role: clip(item.role, 120),
+      subject: clip(item.subject, 140),
+      education: clip(item.education, 120),
+      photoUrl: clip(item.photoUrl, 500),
+      isStaff: Boolean(item.isStaff),
+      order: item.order,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function deleteTeacherFromFirestore(id: string): Promise<void> {
+  const path = `teachers/${id}`;
+  try {
+    await deleteDoc(doc(db, 'teachers', id));
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
   }

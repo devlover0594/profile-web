@@ -9,6 +9,7 @@ import type {
   PpdbInquiry,
   SchoolDataState,
   SiteConfig,
+  Teacher,
   VideoItem,
 } from '../../src/types/school.ts';
 import { normalizeSiteConfig } from '../../src/utils/animationHelpers.ts';
@@ -98,6 +99,16 @@ export class MysqlDatabaseAdapter implements DatabaseRepository {
         achievement VARCHAR(200) NOT NULL,
         sort_order INT NOT NULL
       )`,
+      `CREATE TABLE IF NOT EXISTS teachers (
+        id VARCHAR(128) PRIMARY KEY,
+        name VARCHAR(140) NOT NULL,
+        role VARCHAR(120) NOT NULL,
+        subject VARCHAR(140) NOT NULL,
+        education VARCHAR(120) NOT NULL,
+        photo_url VARCHAR(500) NOT NULL,
+        is_staff TINYINT(1) NOT NULL,
+        sort_order INT NOT NULL
+      )`,
       `CREATE TABLE IF NOT EXISTS media (
         id VARCHAR(128) PRIMARY KEY,
         name VARCHAR(160) NOT NULL,
@@ -172,6 +183,9 @@ export class MysqlDatabaseAdapter implements DatabaseRepository {
     const [actRows] = await pool.query<mysql.RowDataPacket[]>(
       'SELECT * FROM activities ORDER BY sort_order ASC'
     );
+    const [teachRows] = await pool.query<mysql.RowDataPacket[]>(
+      'SELECT * FROM teachers ORDER BY sort_order ASC'
+    );
     const [medRows] = await pool.query<mysql.RowDataPacket[]>(
       'SELECT * FROM media ORDER BY created_ts DESC'
     );
@@ -230,6 +244,16 @@ export class MysqlDatabaseAdapter implements DatabaseRepository {
         descriptionHtml: String(r.description_html),
         imageUrl: String(r.image_url),
         achievement: String(r.achievement),
+        order: Number(r.sort_order),
+      })),
+      teachers: teachRows.map((r) => ({
+        id: String(r.id),
+        name: String(r.name),
+        role: String(r.role),
+        subject: String(r.subject),
+        education: String(r.education),
+        photoUrl: String(r.photo_url),
+        isStaff: Boolean(r.is_staff),
         order: Number(r.sort_order),
       })),
       media: medRows.map((r) => ({
@@ -420,6 +444,35 @@ export class MysqlDatabaseAdapter implements DatabaseRepository {
     await this.getPool().query('DELETE FROM activities WHERE id = ?', [id]);
   }
 
+  async upsertTeacher(item: Teacher): Promise<void> {
+    await this.getPool().query(
+      `INSERT INTO teachers (id, name, role, subject, education, photo_url, is_staff, sort_order)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+       ON DUPLICATE KEY UPDATE
+         name = VALUES(name),
+         role = VALUES(role),
+         subject = VALUES(subject),
+         education = VALUES(education),
+         photo_url = VALUES(photo_url),
+         is_staff = VALUES(is_staff),
+         sort_order = VALUES(sort_order)`,
+      [
+        clipStr(item.id, 128),
+        clipStr(item.name, 140),
+        clipStr(item.role, 120),
+        clipStr(item.subject, 140),
+        clipStr(item.education, 120),
+        safeUrl(item.photoUrl, 500),
+        item.isStaff ? 1 : 0,
+        Number(item.order) || 0,
+      ]
+    );
+  }
+
+  async deleteTeacher(id: string): Promise<void> {
+    await this.getPool().query('DELETE FROM teachers WHERE id = ?', [id]);
+  }
+
   async upsertMedia(item: MediaItem): Promise<void> {
     await this.getPool().query(
       `INSERT INTO media (id, name, kind, url, storage_path, mime_type, size_bytes, created_at, created_ts)
@@ -517,6 +570,7 @@ export class MysqlDatabaseAdapter implements DatabaseRepository {
     for (const n of data.news) await this.upsertNews(n);
     for (const v of data.videos) await this.upsertVideo(v);
     for (const a of data.activities) await this.upsertActivity(a);
+    for (const t of data.teachers || []) await this.upsertTeacher(t);
     for (const med of data.media || []) await this.upsertMedia(med);
   }
 

@@ -87,12 +87,20 @@ export const DEFAULT_SCHOOL_DATA: SchoolDataState = {
       "order": 5
     },
     {
+      "id": "sec-teachers",
+      "kind": "teachers",
+      "title": "Guru & Staf",
+      "subtitle": "Jajaran pendidik dan tenaga kependidikan SMK Negeri 2 Purwakarta",
+      "visible": true,
+      "order": 6
+    },
+    {
       "id": "sec-contact",
       "kind": "contact",
       "title": "Hubungi Kami",
       "subtitle": "Silakan hubungi kami untuk informasi SPMB dan kerja sama",
       "visible": true,
-      "order": 6
+      "order": 7
     }
   ],
   "majors": [
@@ -488,6 +496,188 @@ export const DEFAULT_SCHOOL_DATA: SchoolDataState = {
       "imageUrl": "/src/assets/images/smkn2pwk/ekskul/info/1795493971_RyDjooDA.webp",
       "achievement": "Penampil tetap acara budaya Purwakarta",
       "order": 5
+    }
+  ],
+  "teachers": [
+    {
+      "id": "tec-kepsek",
+      "name": "Ade Suhedin, M.T.",
+      "role": "Kepala Sekolah",
+      "subject": "Pimpinan Sekolah",
+      "education": "S2 Magister Teknik",
+      "photoUrl": "/src/assets/images/smkn2pwk/ptk-foto/1795325023_oOtd7qLs.webp",
+      "isStaff": false,
+      "order": 0
+    },
+    {
+      "id": "tec-wakur",
+      "name": "Raden Roro Sri Kingking Gunawi Ning, S.Pd.",
+      "role": "Wakil Kepala Sekolah",
+      "subject": "Kurikulum",
+      "education": "S1 Pendidikan",
+      "photoUrl": "/src/assets/images/smkn2pwk/ptk-foto/1795490250_lrKDrgvD.webp",
+      "isStaff": false,
+      "order": 1
+    },
+    {
+      "id": "tec-wakesi",
+      "name": "Asep Said, S.Pd.",
+      "role": "Wakil Kepala Sekolah",
+      "subject": "Kesiswaan",
+      "education": "S1 Pendidikan",
+      "photoUrl": "/src/assets/images/smkn2pwk/ptk-foto/1794703098_4IpmTXu6.webp",
+      "isStaff": false,
+      "order": 2
+    },
+    {
+      "id": "tec-wahub",
+      "name": "Lia Susilawati, S.Pd.",
+      "role": "Wakil Kepala Sekolah",
+      "subject": "Hubungan Masyarakat",
+      "education": "S1 Pendidikan",
+      "photoUrl": "/src/assets/images/smkn2pwk/ptk-foto/1795325572_2sVKtihU.webp",
+      "isStaff": false,
+      "order": 3
+    },
+    {
+      "id": "tec-wasarpras",
+      "name": "Salli Niati, S.E., M.M",
+      "role": "Wakil Kepala Sekolah",
+      "subject": "Sarana & Prasarana",
+      "education": "S2 Magister Manajemen",
+      "photoUrl": "/src/assets/images/smkn2pwk/ptk-foto/1795325913_uZjqdzDO.webp",
+      "isStaff": false,
+      "order": 4
+    },
+    {
+      "id": "tec-wasdm",
+      "name": "Nina Kartina, M.Pd.",
+      "role": "Wakil Kepala Sekolah",
+      "subject": "Sumber Daya Manusia",
+      "education": "S2 Magister Pendidikan",
+      "photoUrl": "/src/assets/images/smkn2pwk/ptk-foto/1795325962_pzlZtExh.webp",
+      "isStaff": false,
+      "order": 5
+    },
+    {
+      "id": "tec-kepeg",
+      "name": "Pitri Yuliani",
+      "role": "Bidang Kepegawaian",
+      "subject": "Administrasi Kepegawaian",
+      "education": "—",
+      "photoUrl": "/src/assets/images/smkn2pwk/ptk-foto/1795326805_bJRgw3qz.webp",
+      "isStaff": true,
+      "order": 6
+    },
+    {
+      "id": "tec-bendahara",
+      "name": "Indri Kusumastuti, S.Pd.",
+      "role": "Bendahara Sekolah",
+      "subject": "Keuangan",
+      "education": "S1 Pendidikan",
+      "photoUrl": "/src/assets/images/smkn2pwk/ptk-foto/1795327315_TirTYu6c.webp",
+      "isStaff": true,
+      "order": 7
+    },
+    {
+      "id": "tec-dapodik",
+      "name": "Ace Suparman",
+      "role": "Operator Dapodik",
+      "subject": "Sistem Informasi Sekolah",
+      "education": "—",
+      "photoUrl": "/src/assets/images/smkn2pwk/ptk-foto/1795327352_EZXCluJD.webp",
+      "isStaff": true,
+      "order": 8
+    },
+    {
+      "id": "tec-guru-rpl",
+      "name": "Cep Kusaeri, S.T.",
+      "role": "Guru Kejuruan RPL",
+      "subject": "Rekayasa Perangkat Lunak",
+      "education": "S1 Teknik Informatika",
+      "photoUrl": "/src/assets/images/smkn2pwk/ptk-foto/1795334374_kb1fyurS.webp",
+      "isStaff": false,
+      "order": 9
+    },
+    {
+      "id": "tec-guru-tkj1",
+      "name": "Ade Mustahidin, S.Kom",
+      "role": "Guru Produktif TKJ",
+      "subject": "Teknik Komputer & Jaringan",
+      "education": "S1 Ilmu Komputer",
+      "photoUrl": "/src/assets/images/smkn2pwk/ptk-foto/1795608759_t0OjnVlM.webp",
+      "isStaff": false,
+      "order": 10
+    },
+    {
+      "id": "tec-guru-tkj2",
+      "name": "Arif Soleh Makmun, S.Kom",
+      "role": "Guru Produktif TKJ",
+      "subject": "Teknik Komputer & Jaringan",
+      "education": "S1 Ilmu Komputer",
+      "photoUrl": "/src/assets/images/smkn2pwk/ptk-foto/1795608853_TixTnINF.webp",
+      "isStaff": false,
+      "order": 11
+    },
+    {
+      "id": "tec-guru-tkj3",
+      "name": "Karti, S.Kom",
+      "role": "Guru Produktif TKJ",
+      "subject": "Teknik Komputer & Jaringan",
+      "education": "S1 Ilmu Komputer",
+      "photoUrl": "/src/assets/images/smkn2pwk/ptk-foto/1795334697_t9OqLzxY.webp",
+      "isStaff": false,
+      "order": 12
+    },
+    {
+      "id": "tec-guru-bind1",
+      "name": "Ade Mulyani, M.Pd.",
+      "role": "Guru Mata Pelajaran",
+      "subject": "Bahasa Indonesia",
+      "education": "S2 Magister Pendidikan",
+      "photoUrl": "/src/assets/images/smkn2pwk/ptk-foto/1795608605_qSxzpCfC.webp",
+      "isStaff": false,
+      "order": 13
+    },
+    {
+      "id": "tec-guru-bind2",
+      "name": "Bayu Hendra Hadikushima, S.Pd.",
+      "role": "Guru Mata Pelajaran",
+      "subject": "Bahasa Indonesia",
+      "education": "S1 Pendidikan",
+      "photoUrl": "/src/assets/images/smkn2pwk/ptk-foto/1795609025_ubUx1BNo.webp",
+      "isStaff": false,
+      "order": 14
+    },
+    {
+      "id": "tec-guru-bind3",
+      "name": "Euis Nengsih, S.Pd.",
+      "role": "Guru Mata Pelajaran",
+      "subject": "Bahasa Indonesia",
+      "education": "S1 Pendidikan",
+      "photoUrl": "/src/assets/images/smkn2pwk/ptk-foto/1795332678_5hrJuP80.webp",
+      "isStaff": false,
+      "order": 15
+    },
+    {
+      "id": "tec-guru-pjok",
+      "name": "Geta Septiadi, S.Pd",
+      "role": "Guru Mata Pelajaran",
+      "subject": "PJOK (Olahraga)",
+      "education": "S1 Pendidikan Olahraga",
+      "photoUrl": "/src/assets/images/smkn2pwk/ptk-foto/1795609153_MljI4daR.webp",
+      "isStaff": false,
+      "order": 16
+    },
+    {
+      "id": "tec-staf-tas",
+      "name": "Iman Khoerudin, S.S.",
+      "role": "Staf Tata Usaha",
+      "subject": "Administrasi Sekolah",
+      "education": "S1 Sastra",
+      "photoUrl": "/src/assets/images/smkn2pwk/ptk-foto/1795609615_ScVM3zoo.webp",
+      "isStaff": true,
+      "order": 17
     }
   ],
   "media": [

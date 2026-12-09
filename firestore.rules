@@ -220,6 +220,22 @@ service cloud.firestore {
       data.createdAt == request.time;
     }
 
+    function isValidTeacher(data) {
+      return data.keys().hasAll([
+        'name', 'role', 'subject', 'education', 'photoUrl', 'isStaff', 'order', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'name', 'role', 'subject', 'education', 'photoUrl', 'isStaff', 'order', 'updatedAt'
+      ]) &&
+      isValidString(data.name, 2, 140) &&
+      isValidString(data.role, 2, 120) &&
+      isValidString(data.subject, 0, 140) &&
+      isValidString(data.education, 0, 120) &&
+      isValidString(data.photoUrl, 0, 500) &&
+      data.isStaff is bool &&
+      data.order is number && data.order >= 0 && data.order <= 500 &&
+      data.updatedAt == request.time;
+    }
+
     function isValidUserProfile(data, uid) {
       return data.keys().hasAll([
         'uid', 'displayName', 'email', 'photoUrl', 'accountType',
@@ -313,6 +329,14 @@ service cloud.firestore {
       allow create: if isValidId(activityId) && isAdmin() && isValidActivityItem(incoming());
       allow update: if isValidId(activityId) && isAdmin() && isValidActivityItem(incoming());
       allow delete: if isValidId(activityId) && isAdmin();
+    }
+
+    match /teachers/{teacherId} {
+      allow get: if isValidId(teacherId);
+      allow list: if true;
+      allow create: if isValidId(teacherId) && isAdmin() && isValidTeacher(incoming());
+      allow update: if isValidId(teacherId) && isAdmin() && isValidTeacher(incoming());
+      allow delete: if isValidId(teacherId) && isAdmin();
     }
 
     match /media/{mediaId} {

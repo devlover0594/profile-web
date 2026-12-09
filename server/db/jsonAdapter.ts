@@ -10,6 +10,7 @@ import type {
   PpdbInquiry,
   SchoolDataState,
   SiteConfig,
+  Teacher,
   VideoItem,
 } from '../../src/types/school.ts';
 import { normalizeSiteConfig } from '../../src/utils/animationHelpers.ts';
@@ -50,6 +51,7 @@ export class JsonDatabaseAdapter implements DatabaseRepository {
           news: Array.isArray(school.news) ? school.news : DEFAULT_SCHOOL_DATA.news,
           videos: Array.isArray(school.videos) ? school.videos : DEFAULT_SCHOOL_DATA.videos,
           activities: Array.isArray(school.activities) ? school.activities : DEFAULT_SCHOOL_DATA.activities,
+          teachers: Array.isArray(school.teachers) ? school.teachers : DEFAULT_SCHOOL_DATA.teachers,
           media: Array.isArray(school.media) ? school.media : [],
         },
         inquiries: Array.isArray(parsed.inquiries) ? parsed.inquiries : [],
@@ -205,6 +207,32 @@ export class JsonDatabaseAdapter implements DatabaseRepository {
     this.flush();
   }
 
+  async upsertTeacher(item: Teacher): Promise<void> {
+    const clean: Teacher = {
+      ...item,
+      id: clipStr(item.id, 128),
+      name: clipStr(item.name, 140),
+      role: clipStr(item.role, 120),
+      subject: clipStr(item.subject, 140),
+      education: clipStr(item.education, 120),
+      photoUrl: safeUrl(item.photoUrl, 500),
+      isStaff: Boolean(item.isStaff),
+      order: Number(item.order) || 0,
+    };
+    const idx = this.state.school.teachers.findIndex((t) => t.id === clean.id);
+    if (idx >= 0) this.state.school.teachers[idx] = clean;
+    else this.state.school.teachers.push(clean);
+    this.state.school.teachers.sort((a, b) => a.order - b.order);
+    this.flush();
+  }
+
+  async deleteTeacher(id: string): Promise<void> {
+    this.state.school.teachers = this.state.school.teachers
+      .filter((t) => t.id !== id)
+      .map((t, idx) => ({ ...t, order: idx }));
+    this.flush();
+  }
+
   async upsertMedia(item: MediaItem): Promise<void> {
     const clean: MediaItem = {
       ...item,
@@ -272,6 +300,7 @@ export class JsonDatabaseAdapter implements DatabaseRepository {
       news: [...data.news],
       videos: [...data.videos],
       activities: [...data.activities],
+      teachers: Array.isArray(data.teachers) ? [...data.teachers] : [],
       media: Array.isArray(data.media) ? [...data.media] : [],
     };
     this.flush();

@@ -9,6 +9,7 @@ import {
   MediaKind,
   NewsArticle,
   SectionKind,
+  Teacher,
   VideoItem,
 } from '../../types/school';
 import { parseVideoEmbedUrl } from '../../utils/contentHelpers';
@@ -22,6 +23,7 @@ const SECTION_KIND_OPTIONS: { value: SectionKind; label: string }[] = [
   { value: 'news', label: 'Berita & Pengumuman' },
   { value: 'videos', label: 'Galeri Video' },
   { value: 'activities', label: 'Kegiatan & Ekstrakurikuler' },
+  { value: 'teachers', label: 'Guru & Staf' },
   { value: 'contact', label: 'Kontak & PPDB' },
 ];
 
@@ -1161,6 +1163,220 @@ export function VideosManagerTab({
 /* -------------------------------------------------------------------------- */
 /* 5. ACTIVITIES MANAGER TAB                                                  */
 /* -------------------------------------------------------------------------- */
+
+export function TeachersManagerTab({
+  teachers,
+  mediaItems,
+  onSaveTeacher,
+  onDeleteTeacher,
+  onReorderTeachers,
+}: {
+  teachers: Teacher[];
+  mediaItems: MediaItem[];
+  onSaveTeacher: (item: Teacher) => Promise<void>;
+  onDeleteTeacher: (id: string) => Promise<void>;
+  onReorderTeachers: (next: Teacher[]) => Promise<void>;
+}) {
+  const [editing, setEditing] = useState<Teacher | null>(null);
+  const [errorMsg, setErrorMsg] = useState('');
+  const formRef = useRef<HTMLFormElement | null>(null);
+
+  const openForm = (item: Teacher) => {
+    setErrorMsg('');
+    setEditing(item);
+    window.setTimeout(() => {
+      formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 50);
+  };
+
+  const startNew = () => {
+    openForm({
+      id: `tec_${Date.now().toString(36)}`,
+      name: '',
+      role: 'Guru Kejuruan',
+      subject: '',
+      education: 'S1 Pendidikan',
+      photoUrl: BUILTIN_MEDIA_ASSETS[0].url,
+      isStaff: false,
+      order: teachers.length,
+    });
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editing) return;
+    if (!editing.name.trim() || !editing.role.trim()) {
+      setErrorMsg('Nama dan jabatan/peran wajib diisi.');
+      return;
+    }
+    setErrorMsg('');
+    await onSaveTeacher(editing);
+    setEditing(null);
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">
+            Guru & Staf Sekolah
+          </h2>
+          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+            Kelola daftar guru dan tenaga kependidikan yang ditampilkan pada laman web.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={startNew}
+          className="px-4 py-2 text-sm font-semibold bg-slate-900 dark:bg-blue-600 text-white rounded-lg hover:bg-slate-800 dark:hover:bg-blue-500 inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
+        >
+          <Plus className="w-4 h-4" aria-hidden="true" />
+          <span>Tambah Guru / Staf</span>
+        </button>
+      </div>
+
+      {editing && (
+        <form
+          ref={formRef}
+          onSubmit={handleSubmit}
+          className="p-6 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl space-y-4"
+        >
+          <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+            {teachers.some((t) => t.id === editing.id)
+              ? 'Ubah Guru / Staf'
+              : 'Guru / Staf Baru'}
+          </h3>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                Nama Lengkap (beserta gelar)
+              </label>
+              <input
+                type="text"
+                value={editing.name}
+                onChange={(e) => setEditing({ ...editing, name: e.target.value })}
+                className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                Jabatan / Peran
+              </label>
+              <input
+                type="text"
+                value={editing.role}
+                onChange={(e) => setEditing({ ...editing, role: e.target.value })}
+                placeholder="mis. Kepala Sekolah, Guru Produktif, Staf Tata Usaha"
+                className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                Bidang Ajar / Tugas
+              </label>
+              <input
+                type="text"
+                value={editing.subject}
+                onChange={(e) => setEditing({ ...editing, subject: e.target.value })}
+                placeholder="mis. Pemrograman Web, Korespondensi, Keuangan"
+                className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                Pendidikan Terakhir
+              </label>
+              <input
+                type="text"
+                value={editing.education}
+                onChange={(e) => setEditing({ ...editing, education: e.target.value })}
+                placeholder="mis. S1 Teknik Informatika"
+                className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+              />
+            </div>
+          </div>
+
+          <label className="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-300 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={editing.isStaff}
+              onChange={(e) => setEditing({ ...editing, isStaff: e.target.checked })}
+              className="w-4 h-4 rounded border-slate-300 dark:border-slate-700"
+            />
+            <span>Kategorikan sebagai <strong>Staf / Tenaga Kependidikan</strong> (jika tidak dicentang = Guru)</span>
+          </label>
+
+          <MediaSelectField
+            label="Foto Guru / Staf"
+            value={editing.photoUrl}
+            onChange={(url) => setEditing({ ...editing, photoUrl: url })}
+            mediaItems={mediaItems}
+          />
+
+          {errorMsg && <p className="text-xs text-red-600 dark:text-red-400">{errorMsg}</p>}
+
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setEditing(null)}
+              className="px-4 py-2 text-xs font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded-lg cursor-pointer"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              className="px-4 py-2 text-xs font-semibold bg-slate-900 dark:bg-blue-600 text-white rounded-lg cursor-pointer"
+            >
+              Simpan Guru / Staf
+            </button>
+          </div>
+        </form>
+      )}
+
+      <SortableList
+        items={teachers}
+        getItemLabel={(t) => t.name}
+        onReorder={onReorderTeachers}
+        renderItem={(t) => (
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="min-w-0">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {t.isStaff ? 'Staf' : 'Guru'} · {t.role}
+              </p>
+              <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+                {t.name}
+              </p>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                aria-label={`Ubah data ${t.name}`}
+                onClick={() => openForm({ ...t })}
+                className="px-2.5 py-1.5 text-xs font-medium border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 inline-flex items-center gap-1 cursor-pointer"
+              >
+                <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Ubah</span>
+              </button>
+              <button
+                type="button"
+                aria-label={`Hapus ${t.name}`}
+                onClick={() => onDeleteTeacher(t.id)}
+                className="px-2.5 py-1.5 text-xs font-medium border border-red-200 dark:border-red-900 text-red-700 dark:text-red-400 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/50 inline-flex items-center gap-1 cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Hapus</span>
+              </button>
+            </div>
+          </div>
+        )}
+      />
+    </div>
+  );
+}
 
 export function ActivitiesManagerTab({
   activities,

@@ -65,11 +65,15 @@ export function RevealBlock({
   const reduceMotion = useReducedMotion();
   const effect = config.animEntranceEffect;
 
-  if (reduceMotion || effect === 'none') {
+  if (effect === 'none') {
     return <div className={className}>{children}</div>;
   }
 
-  const variants = getEntranceVariants(effect, false);
+  // Under OS "reduce motion", keep a gentle opacity fade (no movement) so the
+  // reveal effect is still visible instead of rendering fully static content.
+  const variants = reduceMotion
+    ? { initial: { opacity: 0 }, animate: { opacity: 1 } }
+    : getEntranceVariants(effect, false);
   const { duration } = getSpeedTiming(config.animSpeed);
   const delay = getStaggerDelay(index, config.animStaggerEnabled, config.animSpeed);
 
@@ -119,14 +123,18 @@ export function StaggerCard({
   const hoverLift =
     config.animHoverLiftEnabled && !reduceMotion && config.themeConcept !== 'neo-brutalism';
 
-  if (reduceMotion || (effect === 'none' && !hoverLift)) {
+  if (effect === 'none' && !hoverLift) {
     return <div className={className}>{children}</div>;
   }
 
+  // Under OS "reduce motion", fall back to an opacity-only fade so card reveal
+  // effects stay visible while avoiding large movement.
   const variants =
     effect === 'none'
       ? { initial: { opacity: 1 }, animate: { opacity: 1 } }
-      : getEntranceVariants(effect, false);
+      : reduceMotion
+        ? { initial: { opacity: 0 }, animate: { opacity: 1 } }
+        : getEntranceVariants(effect, false);
   const { duration } = getSpeedTiming(config.animSpeed);
   const delay = getStaggerDelay(index, config.animStaggerEnabled, config.animSpeed);
 

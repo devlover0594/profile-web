@@ -11,6 +11,7 @@ import type {
   PpdbInquiry,
   SchoolDataState,
   SiteConfig,
+  Teacher,
   VideoItem,
 } from '../../src/types/school.ts';
 import { normalizeSiteConfig } from '../../src/utils/animationHelpers.ts';
@@ -94,6 +95,16 @@ export class SqliteDatabaseAdapter implements DatabaseRepository {
         description_html TEXT NOT NULL,
         image_url TEXT NOT NULL,
         achievement TEXT NOT NULL,
+        sort_order INTEGER NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS teachers (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        role TEXT NOT NULL,
+        subject TEXT NOT NULL,
+        education TEXT NOT NULL,
+        photo_url TEXT NOT NULL,
+        is_staff INTEGER NOT NULL,
         sort_order INTEGER NOT NULL
       );
       CREATE TABLE IF NOT EXISTS media (
@@ -213,6 +224,9 @@ export class SqliteDatabaseAdapter implements DatabaseRepository {
     const activityRows = db
       .prepare('SELECT * FROM activities ORDER BY sort_order ASC')
       .all() as Record<string, unknown>[];
+    const teacherRows = db
+      .prepare('SELECT * FROM teachers ORDER BY sort_order ASC')
+      .all() as Record<string, unknown>[];
     const activities: ActivityItem[] = activityRows.map((r) => ({
       id: String(r.id),
       name: String(r.name),
@@ -222,6 +236,17 @@ export class SqliteDatabaseAdapter implements DatabaseRepository {
       descriptionHtml: String(r.description_html),
       imageUrl: String(r.image_url),
       achievement: String(r.achievement),
+      order: Number(r.sort_order),
+    }));
+
+    const teachers: Teacher[] = teacherRows.map((r) => ({
+      id: String(r.id),
+      name: String(r.name),
+      role: String(r.role),
+      subject: String(r.subject),
+      education: String(r.education),
+      photoUrl: String(r.photo_url),
+      isStaff: Boolean(r.is_staff),
       order: Number(r.sort_order),
     }));
 
@@ -246,6 +271,7 @@ export class SqliteDatabaseAdapter implements DatabaseRepository {
       news,
       videos,
       activities,
+      teachers,
       media,
     };
   }
@@ -428,6 +454,36 @@ export class SqliteDatabaseAdapter implements DatabaseRepository {
     this.getConn().prepare('DELETE FROM activities WHERE id = ?').run(id);
   }
 
+  async upsertTeacher(item: Teacher): Promise<void> {
+    this.getConn()
+      .prepare(
+        `INSERT INTO teachers (id, name, role, subject, education, photo_url, is_staff, sort_order)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(id) DO UPDATE SET
+           name = excluded.name,
+           role = excluded.role,
+           subject = excluded.subject,
+           education = excluded.education,
+           photo_url = excluded.photo_url,
+           is_staff = excluded.is_staff,
+           sort_order = excluded.sort_order`
+      )
+      .run(
+        clipStr(item.id, 128),
+        clipStr(item.name, 140),
+        clipStr(item.role, 120),
+        clipStr(item.subject, 140),
+        clipStr(item.education, 120),
+        safeUrl(item.photoUrl, 500),
+        item.isStaff ? 1 : 0,
+        Number(item.order) || 0
+      );
+  }
+
+  async deleteTeacher(id: string): Promise<void> {
+    this.getConn().prepare('DELETE FROM teachers WHERE id = ?').run(id);
+  }
+
   async upsertMedia(item: MediaItem): Promise<void> {
     this.getConn()
       .prepare(
@@ -526,6 +582,7 @@ export class SqliteDatabaseAdapter implements DatabaseRepository {
     for (const n of data.news) await this.upsertNews(n);
     for (const v of data.videos) await this.upsertVideo(v);
     for (const a of data.activities) await this.upsertActivity(a);
+    for (const t of data.teachers || []) await this.upsertTeacher(t);
     for (const med of data.media || []) await this.upsertMedia(med);
   }
 
