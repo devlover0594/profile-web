@@ -61,6 +61,7 @@ service cloud.firestore {
         'animSpeed', 'animStaggerEnabled', 'animScrollTriggerEnabled',
         'animCounterEnabled', 'animHoverLiftEnabled', 'animScrollProgressEnabled',
         'bgStyle', 'bgPreset', 'bgImageUrl', 'bgImageOpacity', 'bgAnimated',
+        'bgColorFrom', 'bgColorTo', 'bgColorAccent', 'bgGradientAngle',
         'updatedAt'
       ]) && data.keys().hasOnly([
         'schoolName', 'tagline', 'heroTitle', 'heroSubtitle', 'heroImageUrl',
@@ -73,6 +74,7 @@ service cloud.firestore {
         'animSpeed', 'animStaggerEnabled', 'animScrollTriggerEnabled',
         'animCounterEnabled', 'animHoverLiftEnabled', 'animScrollProgressEnabled',
         'bgStyle', 'bgPreset', 'bgImageUrl', 'bgImageOpacity', 'bgAnimated',
+        'bgColorFrom', 'bgColorTo', 'bgColorAccent', 'bgGradientAngle',
         'updatedAt'
       ]) &&
       isValidString(data.schoolName, 2, 120) &&
@@ -123,6 +125,10 @@ service cloud.firestore {
       isValidString(data.bgImageUrl, 0, 500) &&
       data.bgImageOpacity is number && data.bgImageOpacity >= 0 && data.bgImageOpacity <= 90 &&
       data.bgAnimated is bool &&
+      data.bgColorFrom matches '^#[0-9a-fA-F]{6}$' &&
+      data.bgColorTo matches '^#[0-9a-fA-F]{6}$' &&
+      (data.bgColorAccent == '' || data.bgColorAccent matches '^#[0-9a-fA-F]{6}$') &&
+      data.bgGradientAngle is number && data.bgGradientAngle >= 0 && data.bgGradientAngle <= 360 &&
       data.updatedAt == request.time;
     }
 

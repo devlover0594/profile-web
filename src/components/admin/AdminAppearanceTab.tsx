@@ -10,6 +10,8 @@ import {
 } from '../../config/animations';
 import {
   BACKGROUND_STYLE_LIST,
+  CUSTOM_PRESET,
+  DEFAULT_CUSTOM_COLORS,
   GRADIENT_PRESETS,
   MESH_PRESETS,
   PATTERN_PRESETS,
@@ -661,37 +663,122 @@ export function AdminAppearanceTab({
 
         {/* Preset picker for gradient / mesh / pattern */}
         {(config.bgStyle === 'gradient' || config.bgStyle === 'mesh') && (
-          <div className="space-y-2">
-            <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-              Pilihan {config.bgStyle === 'gradient' ? 'Gradien' : 'Mesh'}
-            </p>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-              {(config.bgStyle === 'gradient' ? GRADIENT_PRESETS : MESH_PRESETS).map((preset) => {
-                const active = config.bgPreset === preset.id;
-                return (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    disabled={saving}
-                    aria-pressed={active}
-                    onClick={() => onUpdateConfigPatch({ bgPreset: preset.id }, `Preset latar "${preset.name}" diterapkan`)}
-                    className={`rounded-xl border overflow-hidden cursor-pointer transition-all ${
-                      active ? 'ring-2 ring-blue-700/60 border-blue-700 dark:border-blue-500' : 'border-slate-200 dark:border-slate-800 hover:border-slate-300'
-                    }`}
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                Pilihan {config.bgStyle === 'gradient' ? 'Gradien' : 'Mesh'}
+              </p>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                <button
+                  type="button"
+                  disabled={saving}
+                  aria-pressed={config.bgPreset === CUSTOM_PRESET.id}
+                  onClick={() => onUpdateConfigPatch({ bgPreset: CUSTOM_PRESET.id }, 'Preset latar Kustom aktif — atur warna bebas')}
+                  className={`rounded-xl border overflow-hidden cursor-pointer transition-all ${
+                    config.bgPreset === CUSTOM_PRESET.id
+                      ? 'ring-2 ring-blue-700/60 border-blue-700 dark:border-blue-500'
+                      : 'border-slate-200 dark:border-slate-800 hover:border-slate-300'
+                  }`}
+                >
+                  <div
+                    className="h-14 w-full flex items-center justify-center bg-gradient-to-br from-fuchsia-500 via-sky-500 to-emerald-400"
+                    aria-hidden="true"
                   >
-                    <div
-                      className="h-14 w-full"
-                      style={{ backgroundImage: activeTheme.isDark ? preset.dark : preset.light }}
-                      aria-hidden="true"
-                    />
-                    <div className="px-2.5 py-1.5 text-left bg-white dark:bg-slate-900">
-                      <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">{preset.name}</p>
-                      <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">{preset.description}</p>
-                    </div>
-                  </button>
-                );
-              })}
+                    <span className="text-[11px] font-bold text-white drop-shadow">+</span>
+                  </div>
+                  <div className="px-2.5 py-1.5 text-left bg-white dark:bg-slate-900">
+                    <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">{CUSTOM_PRESET.name}</p>
+                    <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">Warna bebas</p>
+                  </div>
+                </button>
+                {(config.bgStyle === 'gradient' ? GRADIENT_PRESETS : MESH_PRESETS).map((preset) => {
+                  const active = config.bgPreset === preset.id;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      disabled={saving}
+                      aria-pressed={active}
+                      onClick={() => onUpdateConfigPatch({ bgPreset: preset.id }, `Preset latar "${preset.name}" diterapkan`)}
+                      className={`rounded-xl border overflow-hidden cursor-pointer transition-all ${
+                        active ? 'ring-2 ring-blue-700/60 border-blue-700 dark:border-blue-500' : 'border-slate-200 dark:border-slate-800 hover:border-slate-300'
+                      }`}
+                    >
+                      <div
+                        className="h-14 w-full"
+                        style={{ backgroundImage: activeTheme.isDark ? preset.dark : preset.light }}
+                        aria-hidden="true"
+                      />
+                      <div className="px-2.5 py-1.5 text-left bg-white dark:bg-slate-900">
+                        <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">{preset.name}</p>
+                        <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">{preset.description}</p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
+
+            {config.bgPreset === CUSTOM_PRESET.id && (
+              <div className="space-y-4 p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl">
+                <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                  Color Picker Bebas ({config.bgStyle === 'gradient' ? 'Gradien' : 'Mesh'})
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  {([
+                    { key: 'bgColorFrom', label: config.bgStyle === 'gradient' ? 'Warna Awal' : 'Noda 1', def: DEFAULT_CUSTOM_COLORS.from },
+                    { key: 'bgColorTo', label: config.bgStyle === 'gradient' ? 'Warna Akhir' : 'Noda 2', def: DEFAULT_CUSTOM_COLORS.to },
+                    { key: 'bgColorAccent', label: config.bgStyle === 'gradient' ? 'Warna Tengah (opsional)' : 'Noda 3', def: DEFAULT_CUSTOM_COLORS.accent },
+                  ] as const).map((c) => (
+                    <div key={c.key}>
+                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                        {c.label}
+                      </label>
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="color"
+                          aria-label={c.label}
+                          value={/^[#][0-9a-fA-F]{6}$/.test(String(config[c.key])) ? String(config[c.key]) : c.def}
+                          onChange={(e) =>
+                            onUpdateConfigPatch({ bgPreset: 'custom', [c.key]: e.target.value } as Partial<SiteConfig>, 'Warna latar kustom diperbarui')
+                          }
+                          className="h-9 w-12 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 cursor-pointer"
+                        />
+                        <input
+                          type="text"
+                          aria-label={`${c.label} (kode hex)`}
+                          value={String(config[c.key] ?? '')}
+                          onChange={(e) =>
+                            onUpdateConfigPatch({ bgPreset: 'custom', [c.key]: e.target.value } as Partial<SiteConfig>, 'Warna latar kustom diperbarui')
+                          }
+                          className="flex-1 min-w-0 px-2.5 py-2 text-xs font-mono-tabular uppercase border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {config.bgStyle === 'gradient' && (
+                  <div>
+                    <label className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      <span>Arah Gradien</span>
+                      <span className="tabular-nums">{config.bgGradientAngle}°</span>
+                    </label>
+                    <input
+                      type="range"
+                      min={0}
+                      max={360}
+                      step={5}
+                      value={config.bgGradientAngle}
+                      onChange={(e) =>
+                        onUpdateConfigPatch({ bgGradientAngle: Number(e.target.value) }, 'Arah gradien diperbarui')
+                      }
+                      className="w-full accent-blue-700 cursor-pointer"
+                    />
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         )}
 

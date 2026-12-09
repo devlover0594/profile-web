@@ -264,5 +264,21 @@ export function normalizeSiteConfig(
         : defaults.bgImageOpacity,
     bgAnimated:
       typeof raw.bgAnimated === 'boolean' ? raw.bgAnimated : defaults.bgAnimated,
+    bgColorFrom: /^#[0-9a-fA-F]{6}$/.test(String(raw.bgColorFrom || ''))
+      ? String(raw.bgColorFrom)
+      : defaults.bgColorFrom,
+    bgColorTo: /^#[0-9a-fA-F]{6}$/.test(String(raw.bgColorTo || ''))
+      ? String(raw.bgColorTo)
+      : defaults.bgColorTo,
+    bgColorAccent:
+      raw.bgColorAccent === ''
+        ? ''
+        : /^#[0-9a-fA-F]{6}$/.test(String(raw.bgColorAccent || ''))
+          ? String(raw.bgColorAccent)
+          : defaults.bgColorAccent,
+    bgGradientAngle:
+      typeof raw.bgGradientAngle === 'number' && Number.isFinite(raw.bgGradientAngle)
+        ? ((Math.round(raw.bgGradientAngle) % 360) + 360) % 360
+        : defaults.bgGradientAngle,
   };
 }

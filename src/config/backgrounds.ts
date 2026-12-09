@@ -81,6 +81,59 @@ export const PATTERN_PRESETS: BackgroundPresetMeta[] = [
   { id: 'zigzag', name: 'Zigzag', description: 'Gelombang segitiga' },
 ];
 
+export const CUSTOM_PRESET: BackgroundPresetMeta = {
+  id: 'custom',
+  name: 'Kustom',
+  description: 'Bangun dari warna pilihan Anda sendiri (color picker bebas).',
+};
+
+export const DEFAULT_CUSTOM_COLORS = {
+  from: '#0EA5E9',
+  to: '#6366F1',
+  accent: '#22D3EE',
+  angle: 135,
+};
+
+function safeHex(value: unknown, fallback: string): string {
+  const s = String(value ?? '').trim();
+  return /^#[0-9a-fA-F]{6}$/.test(s) ? s : fallback;
+}
+
+function hexToRgba(hex: string, alpha: number): string {
+  const h = safeHex(hex, '#000000').slice(1);
+  const r = parseInt(h.slice(0, 2), 16);
+  const g = parseInt(h.slice(2, 4), 16);
+  const b = parseInt(h.slice(4, 6), 16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+function clampAngle(value: unknown): number {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return DEFAULT_CUSTOM_COLORS.angle;
+  return ((Math.round(n) % 360) + 360) % 360;
+}
+
+function buildCustomGradient(config: SiteConfig): string {
+  const angle = clampAngle(config.bgGradientAngle);
+  const c1 = safeHex(config.bgColorFrom, DEFAULT_CUSTOM_COLORS.from);
+  const c2 = safeHex(config.bgColorTo, DEFAULT_CUSTOM_COLORS.to);
+  const c3 = safeHex(config.bgColorAccent, '');
+  return c3
+    ? `linear-gradient(${angle}deg, ${c1}, ${c2}, ${c3})`
+    : `linear-gradient(${angle}deg, ${c1}, ${c2})`;
+}
+
+function buildCustomMesh(config: SiteConfig): string {
+  const c1 = safeHex(config.bgColorFrom, DEFAULT_CUSTOM_COLORS.from);
+  const c2 = safeHex(config.bgColorTo, DEFAULT_CUSTOM_COLORS.to);
+  const c3 = safeHex(config.bgColorAccent, DEFAULT_CUSTOM_COLORS.accent);
+  return (
+    `radial-gradient(50% 55% at 15% 20%, ${hexToRgba(c1, 0.4)}, transparent 60%),` +
+    `radial-gradient(45% 50% at 85% 18%, ${hexToRgba(c2, 0.38)}, transparent 60%),` +
+    `radial-gradient(55% 60% at 72% 85%, ${hexToRgba(c3, 0.34)}, transparent 62%)`
+  );
+}
+
 function patternSvg(id: string, color: string): { image: string; size: string } {
   const c = color;
   switch (id) {
@@ -136,7 +189,9 @@ export function resolveBackground(
   switch (config.bgStyle) {
     case 'gradient': {
       const preset = GRADIENT_PRESETS.find((p) => p.id === config.bgPreset) || GRADIENT_PRESETS[0];
-      const base = isDark ? preset.dark : preset.light;
+      const base = config.bgPreset === 'custom'
+        ? buildCustomGradient(config)
+        : (isDark ? preset.dark : preset.light);
       return {
         style: { backgroundImage: base, backgroundColor: theme.swatchBg, backgroundSize: animated ? '220% 220%' : 'cover' },
         className: animated ? 'bg-animate-pan' : '',
@@ -144,7 +199,9 @@ export function resolveBackground(
     }
     case 'mesh': {
       const preset = MESH_PRESETS.find((p) => p.id === config.bgPreset) || MESH_PRESETS[0];
-      const base = isDark ? preset.dark : preset.light;
+      const base = config.bgPreset === 'custom'
+        ? buildCustomMesh(config)
+        : (isDark ? preset.dark : preset.light);
       return {
         style: { backgroundImage: base, backgroundColor: theme.swatchBg, backgroundSize: '140% 140%', backgroundPosition: 'center' },
         className: animated ? 'bg-animate-mesh' : '',

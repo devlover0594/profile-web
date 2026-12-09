@@ -40,7 +40,11 @@ export const DEFAULT_SCHOOL_DATA: SchoolDataState = {
     "bgPreset": "mesh-blue",
     "bgImageUrl": "",
     "bgImageOpacity": 45,
-    "bgAnimated": true
+    "bgAnimated": true,
+    "bgColorFrom": "#0EA5E9",
+    "bgColorTo": "#6366F1",
+    "bgColorAccent": "#22D3EE",
+    "bgGradientAngle": 135
   },
   "sections": [
     {

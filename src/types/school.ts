@@ -89,6 +89,10 @@ export interface SiteConfig {
   bgImageUrl: string;
   bgImageOpacity: number;
   bgAnimated: boolean;
+  bgColorFrom: string;
+  bgColorTo: string;
+  bgColorAccent: string;
+  bgGradientAngle: number;
 }
 
 export interface HomeSection {
