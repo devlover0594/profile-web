@@ -26,6 +26,20 @@ docker buildx build --platform linux/amd64,linux/arm64 \
   -t username-anda/smk-bakti-nusantara:latest --push .
 ```
 
+### Build & Push Otomatis via GitHub Actions
+
+Repositori ini sudah menyertakan workflow **`.github/workflows/docker-publish.yml`** yang otomatis menguji TypeScript, membangun image multi-arsitektur (`linux/amd64` dan `linux/arm64`), memberi tag otomatis, lalu mem-push ke Docker Hub.
+
+1. Buka repositori GitHub Anda -> **Settings -> Secrets and variables -> Actions**.
+2. Tambahkan **Repository Secrets**:
+   - `DOCKERHUB_USERNAME`: username Docker Hub Anda.
+   - `DOCKERHUB_TOKEN`: Access Token Docker Hub (buat di *Docker Hub -> Account Settings -> Security*).
+3. *(Opsional)* Tambahkan **Repository Variable** `DOCKERHUB_IMAGE` (misal `username/smk-bakti-nusantara`) jika ingin memakai nama repositori Docker Hub kustom (bawaan: `<DOCKERHUB_USERNAME>/<nama-repo-github>`).
+4. **Penamaan Tag Otomatis**:
+   - Push ke branch `main`/`master`: otomatis menghasilkan `:latest`, `:main`, `:build-<nomor>`, `:YYYYMMDD-<sha>`, dan `:sha-<commit>`.
+   - Push Git Tag versi (misal `git tag v1.0.0 && git push origin v1.0.0`): otomatis menghasilkan `:1.0.0`, `:1.0`, `:v1.0.0`, `:latest`, dan `:sha-<commit>`.
+   - Jalankan manual dari tab **Actions -> Build & Push Docker Hub -> Run workflow** jika ingin menambahkan `custom_tag` opsional.
+
 ---
 
 ## 2. Menjalankan Langsung dari Docker Hub (1 Perintah)
