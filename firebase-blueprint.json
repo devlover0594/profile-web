@@ -1,0 +1,386 @@
+{
+  "entities": {
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Global configuration, school identity, visual theme concept, and layout style for the school website.",
+      "type": "object",
+      "properties": {
+        "schoolName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "tagline": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "heroTitle": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "heroSubtitle": { "type": "string", "minLength": 2, "maxLength": 500 },
+        "heroImageUrl": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "npsn": { "type": "string", "minLength": 4, "maxLength": 20 },
+        "accreditation": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "foundedYear": { "type": "string", "minLength": 4, "maxLength": 10 },
+        "principalName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "principalMessageHtml": { "type": "string", "minLength": 1, "maxLength": 15000 },
+        "visionHtml": { "type": "string", "minLength": 1, "maxLength": 8000 },
+        "missionHtml": { "type": "string", "minLength": 1, "maxLength": 15000 },
+        "address": { "type": "string", "minLength": 4, "maxLength": 300 },
+        "phone": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "email": { "type": "string", "minLength": 4, "maxLength": 120 },
+        "operatingHours": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "ppdbStatus": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "statStudents": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "statEmployment": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "statPartners": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "statMajorsCount": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "themeConcept": {
+          "type": "string",
+          "enum": [
+            "parallax",
+            "minimalist",
+            "bento",
+            "glassmorphism",
+            "neumorphism",
+            "neo-brutalism",
+            "dark-mode",
+            "retro-y2k"
+          ]
+        },
+        "layoutStyle": {
+          "type": "string",
+          "enum": [
+            "hero-featured",
+            "split-screen",
+            "grid-cards",
+            "asymmetrical",
+            "horizontal-infinite"
+          ]
+        },
+        "animLoadingEffect": {
+          "type": "string",
+          "enum": [
+            "none",
+            "preloader-spinner",
+            "skeleton-screen",
+            "progress-bar",
+            "curtain-reveal"
+          ]
+        },
+        "animEntranceEffect": {
+          "type": "string",
+          "enum": [
+            "none",
+            "fade-in",
+            "slide-up",
+            "slide-in",
+            "zoom-in",
+            "blur-reveal"
+          ]
+        },
+        "animHeroImageEffect": {
+          "type": "string",
+          "enum": [
+            "none",
+            "blur-up",
+            "ken-burns",
+            "zoom-reveal",
+            "crossfade"
+          ]
+        },
+        "animSpeed": {
+          "type": "string",
+          "enum": ["cepat", "normal", "lambat"]
+        },
+        "animStaggerEnabled": { "type": "boolean" },
+        "animScrollTriggerEnabled": { "type": "boolean" },
+        "animCounterEnabled": { "type": "boolean" },
+        "animHoverLiftEnabled": { "type": "boolean" },
+        "animScrollProgressEnabled": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "schoolName",
+        "tagline",
+        "heroTitle",
+        "heroSubtitle",
+        "heroImageUrl",
+        "npsn",
+        "accreditation",
+        "foundedYear",
+        "principalName",
+        "principalMessageHtml",
+        "visionHtml",
+        "missionHtml",
+        "address",
+        "phone",
+        "email",
+        "operatingHours",
+        "ppdbStatus",
+        "statStudents",
+        "statEmployment",
+        "statPartners",
+        "statMajorsCount",
+        "themeConcept",
+        "layoutStyle",
+        "animLoadingEffect",
+        "animEntranceEffect",
+        "animHeroImageEffect",
+        "animSpeed",
+        "animStaggerEnabled",
+        "animScrollTriggerEnabled",
+        "animCounterEnabled",
+        "animHoverLiftEnabled",
+        "animScrollProgressEnabled",
+        "updatedAt"
+      ]
+    },
+    "HomeSection": {
+      "title": "HomeSection",
+      "description": "Ordered and toggleable homepage section blocks configured via drag-and-drop in /su.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["hero", "profile", "majors", "news", "videos", "activities", "contact"]
+        },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "subtitle": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "visible": { "type": "boolean" },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["kind", "title", "subtitle", "visible", "order", "updatedAt"]
+    },
+    "Major": {
+      "title": "Major",
+      "description": "Vocational high school major / program keahlian.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "shortSummary": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "descriptionHtml": { "type": "string", "minLength": 1, "maxLength": 25000 },
+        "imageUrl": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "headOfProgram": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "careerProspects": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "quota": { "type": "number" },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "code",
+        "name",
+        "shortSummary",
+        "descriptionHtml",
+        "imageUrl",
+        "headOfProgram",
+        "careerProspects",
+        "quota",
+        "order",
+        "updatedAt"
+      ]
+    },
+    "NewsArticle": {
+      "title": "NewsArticle",
+      "description": "School news article or breaking headline with rich HTML content.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "summary": { "type": "string", "minLength": 2, "maxLength": 500 },
+        "contentHtml": { "type": "string", "minLength": 1, "maxLength": 50000 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "author": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "publishedDate": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "readTime": { "type": "string", "minLength": 2, "maxLength": 30 },
+        "imageUrl": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "isHeadline": { "type": "boolean" },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "summary",
+        "contentHtml",
+        "category",
+        "author",
+        "publishedDate",
+        "readTime",
+        "imageUrl",
+        "isHeadline",
+        "order",
+        "updatedAt"
+      ]
+    },
+    "VideoItem": {
+      "title": "VideoItem",
+      "description": "Campus video showcase entry.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "description": { "type": "string", "minLength": 2, "maxLength": 500 },
+        "videoUrl": { "type": "string", "minLength": 4, "maxLength": 500 },
+        "thumbnailUrl": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "duration": { "type": "string", "minLength": 2, "maxLength": 20 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "description",
+        "videoUrl",
+        "thumbnailUrl",
+        "duration",
+        "category",
+        "order",
+        "updatedAt"
+      ]
+    },
+    "ActivityItem": {
+      "title": "ActivityItem",
+      "description": "School extracurricular or student activity record.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "schedule": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "advisor": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "descriptionHtml": { "type": "string", "minLength": 1, "maxLength": 20000 },
+        "imageUrl": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "achievement": { "type": "string", "minLength": 0, "maxLength": 200 },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name",
+        "category",
+        "schedule",
+        "advisor",
+        "descriptionHtml",
+        "imageUrl",
+        "achievement",
+        "order",
+        "updatedAt"
+      ]
+    },
+    "PpdbInquiry": {
+      "title": "PpdbInquiry",
+      "description": "Prospective student admission inquiry (PII isolated to admins and submitting owner).",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "studentName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 4, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 30 },
+        "targetMajor": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "message": { "type": "string", "minLength": 2, "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["baru", "diproses", "selesai"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "studentName", "email", "phone", "targetMajor", "message", "status", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile, preferences, and saved bookmarks (strictly private to owner or admin).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 4, "maxLength": 120 },
+        "photoUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "accountType": {
+          "type": "string",
+          "enum": ["calon-siswa", "orang-tua", "alumni", "umum"]
+        },
+        "preferredMajor": { "type": "string", "minLength": 0, "maxLength": 140 },
+        "savedMajorIds": { "type": "array" },
+        "savedNewsIds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "photoUrl",
+        "accountType",
+        "preferredMajor",
+        "savedMajorIds",
+        "savedNewsIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MediaItem": {
+      "title": "MediaItem",
+      "description": "Uploaded or linked media asset metadata for the /su Storage & File Manager.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "kind": { "type": "string", "enum": ["image", "video", "document"] },
+        "url": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "storagePath": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "mimeType": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "sizeBytes": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name",
+        "kind",
+        "url",
+        "storagePath",
+        "mimeType",
+        "sizeBytes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized CMS administrator profile.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "minLength": 4, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["superadmin", "editor"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/site_config/{configId}": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Public school profile configuration and selected theme/layout."
+    },
+    "/sections/{sectionId}": {
+      "schema": { "$ref": "#/entities/HomeSection" },
+      "description": "Homepage section ordering and visibility flags."
+    },
+    "/majors/{majorId}": {
+      "schema": { "$ref": "#/entities/Major" },
+      "description": "Vocational majors catalog."
+    },
+    "/news/{newsId}": {
+      "schema": { "$ref": "#/entities/NewsArticle" },
+      "description": "School news articles and headlines."
+    },
+    "/videos/{videoId}": {
+      "schema": { "$ref": "#/entities/VideoItem" },
+      "description": "Campus video gallery items."
+    },
+    "/activities/{activityId}": {
+      "schema": { "$ref": "#/entities/ActivityItem" },
+      "description": "Student activities and extracurriculars."
+    },
+    "/media/{mediaId}": {
+      "schema": { "$ref": "#/entities/MediaItem" },
+      "description": "Media file manager catalog for images, videos, and documents."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/PpdbInquiry" },
+      "description": "Admission inquiries submitted by visitors (PII restricted to admins and submitting owner)."
+    },
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profiles and saved school items per Firebase Auth UID."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin accounts."
+    }
+  }
+}

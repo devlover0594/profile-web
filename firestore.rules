@@ -1,0 +1,368 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isVerified() && request.auth.uid == uid;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerified() && request.auth.token.email == 'devlover0594@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidIdArray(arr, maxLen) {
+      return arr is list &&
+        arr.size() <= maxLen &&
+        (arr.size() == 0 || isValidString(arr[0], 1, 128));
+    }
+
+    function isValidSiteConfig(data) {
+      return data.keys().hasAll([
+        'schoolName', 'tagline', 'heroTitle', 'heroSubtitle', 'heroImageUrl',
+        'npsn', 'accreditation', 'foundedYear', 'principalName',
+        'principalMessageHtml', 'visionHtml', 'missionHtml', 'address',
+        'phone', 'email', 'operatingHours', 'ppdbStatus',
+        'statStudents', 'statEmployment', 'statPartners', 'statMajorsCount',
+        'themeConcept', 'layoutStyle',
+        'animLoadingEffect', 'animEntranceEffect', 'animHeroImageEffect',
+        'animSpeed', 'animStaggerEnabled', 'animScrollTriggerEnabled',
+        'animCounterEnabled', 'animHoverLiftEnabled', 'animScrollProgressEnabled',
+        'updatedAt'
+      ]) && data.keys().hasOnly([
+        'schoolName', 'tagline', 'heroTitle', 'heroSubtitle', 'heroImageUrl',
+        'npsn', 'accreditation', 'foundedYear', 'principalName',
+        'principalMessageHtml', 'visionHtml', 'missionHtml', 'address',
+        'phone', 'email', 'operatingHours', 'ppdbStatus',
+        'statStudents', 'statEmployment', 'statPartners', 'statMajorsCount',
+        'themeConcept', 'layoutStyle',
+        'animLoadingEffect', 'animEntranceEffect', 'animHeroImageEffect',
+        'animSpeed', 'animStaggerEnabled', 'animScrollTriggerEnabled',
+        'animCounterEnabled', 'animHoverLiftEnabled', 'animScrollProgressEnabled',
+        'updatedAt'
+      ]) &&
+      isValidString(data.schoolName, 2, 120) &&
+      isValidString(data.tagline, 2, 200) &&
+      isValidString(data.heroTitle, 2, 160) &&
+      isValidString(data.heroSubtitle, 2, 500) &&
+      isValidString(data.heroImageUrl, 1, 500) &&
+      isValidString(data.npsn, 4, 20) &&
+      isValidString(data.accreditation, 1, 40) &&
+      isValidString(data.foundedYear, 4, 10) &&
+      isValidString(data.principalName, 2, 120) &&
+      isValidString(data.principalMessageHtml, 1, 15000) &&
+      isValidString(data.visionHtml, 1, 8000) &&
+      isValidString(data.missionHtml, 1, 15000) &&
+      isValidString(data.address, 4, 300) &&
+      isValidString(data.phone, 4, 40) &&
+      isValidString(data.email, 4, 120) &&
+      isValidString(data.operatingHours, 2, 120) &&
+      isValidString(data.ppdbStatus, 2, 120) &&
+      isValidString(data.statStudents, 1, 30) &&
+      isValidString(data.statEmployment, 1, 30) &&
+      isValidString(data.statPartners, 1, 30) &&
+      isValidString(data.statMajorsCount, 1, 30) &&
+      data.themeConcept in [
+        'parallax', 'minimalist', 'bento', 'glassmorphism',
+        'neumorphism', 'neo-brutalism', 'dark-mode', 'retro-y2k'
+      ] &&
+      data.layoutStyle in [
+        'hero-featured', 'split-screen', 'grid-cards', 'asymmetrical', 'horizontal-infinite'
+      ] &&
+      data.animLoadingEffect in [
+        'none', 'preloader-spinner', 'skeleton-screen', 'progress-bar', 'curtain-reveal'
+      ] &&
+      data.animEntranceEffect in [
+        'none', 'fade-in', 'slide-up', 'slide-in', 'zoom-in', 'blur-reveal'
+      ] &&
+      data.animHeroImageEffect in [
+        'none', 'blur-up', 'ken-burns', 'zoom-reveal', 'crossfade'
+      ] &&
+      data.animSpeed in ['cepat', 'normal', 'lambat'] &&
+      data.animStaggerEnabled is bool &&
+      data.animScrollTriggerEnabled is bool &&
+      data.animCounterEnabled is bool &&
+      data.animHoverLiftEnabled is bool &&
+      data.animScrollProgressEnabled is bool &&
+      data.updatedAt == request.time;
+    }
+
+    function isValidHomeSection(data) {
+      return data.keys().hasAll(['kind', 'title', 'subtitle', 'visible', 'order', 'updatedAt']) &&
+        data.keys().hasOnly(['kind', 'title', 'subtitle', 'visible', 'order', 'updatedAt']) &&
+        data.kind in ['hero', 'profile', 'majors', 'news', 'videos', 'activities', 'contact'] &&
+        isValidString(data.title, 1, 140) &&
+        isValidString(data.subtitle, 0, 300) &&
+        data.visible is bool &&
+        data.order is number && data.order >= 0 && data.order <= 100 &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidMajor(data) {
+      return data.keys().hasAll([
+        'code', 'name', 'shortSummary', 'descriptionHtml', 'imageUrl',
+        'headOfProgram', 'careerProspects', 'quota', 'order', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'code', 'name', 'shortSummary', 'descriptionHtml', 'imageUrl',
+        'headOfProgram', 'careerProspects', 'quota', 'order', 'updatedAt'
+      ]) &&
+      isValidString(data.code, 1, 20) &&
+      isValidString(data.name, 2, 140) &&
+      isValidString(data.shortSummary, 2, 400) &&
+      isValidString(data.descriptionHtml, 1, 25000) &&
+      isValidString(data.imageUrl, 1, 500) &&
+      isValidString(data.headOfProgram, 2, 120) &&
+      isValidString(data.careerProspects, 2, 400) &&
+      data.quota is number && data.quota >= 1 && data.quota <= 2000 &&
+      data.order is number && data.order >= 0 && data.order <= 500 &&
+      data.updatedAt == request.time;
+    }
+
+    function isValidNewsArticle(data) {
+      return data.keys().hasAll([
+        'title', 'summary', 'contentHtml', 'category', 'author',
+        'publishedDate', 'readTime', 'imageUrl', 'isHeadline', 'order', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'title', 'summary', 'contentHtml', 'category', 'author',
+        'publishedDate', 'readTime', 'imageUrl', 'isHeadline', 'order', 'updatedAt'
+      ]) &&
+      isValidString(data.title, 2, 200) &&
+      isValidString(data.summary, 2, 500) &&
+      isValidString(data.contentHtml, 1, 50000) &&
+      isValidString(data.category, 2, 60) &&
+      isValidString(data.author, 2, 120) &&
+      isValidString(data.publishedDate, 4, 40) &&
+      isValidString(data.readTime, 2, 30) &&
+      isValidString(data.imageUrl, 1, 500) &&
+      data.isHeadline is bool &&
+      data.order is number && data.order >= 0 && data.order <= 500 &&
+      data.updatedAt == request.time;
+    }
+
+    function isValidVideoItem(data) {
+      return data.keys().hasAll([
+        'title', 'description', 'videoUrl', 'thumbnailUrl', 'duration', 'category', 'order', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'title', 'description', 'videoUrl', 'thumbnailUrl', 'duration', 'category', 'order', 'updatedAt'
+      ]) &&
+      isValidString(data.title, 2, 180) &&
+      isValidString(data.description, 2, 500) &&
+      isValidString(data.videoUrl, 4, 500) &&
+      isValidString(data.thumbnailUrl, 1, 500) &&
+      isValidString(data.duration, 2, 20) &&
+      isValidString(data.category, 2, 60) &&
+      data.order is number && data.order >= 0 && data.order <= 500 &&
+      data.updatedAt == request.time;
+    }
+
+    function isValidActivityItem(data) {
+      return data.keys().hasAll([
+        'name', 'category', 'schedule', 'advisor', 'descriptionHtml', 'imageUrl', 'achievement', 'order', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'name', 'category', 'schedule', 'advisor', 'descriptionHtml', 'imageUrl', 'achievement', 'order', 'updatedAt'
+      ]) &&
+      isValidString(data.name, 2, 140) &&
+      isValidString(data.category, 2, 60) &&
+      isValidString(data.schedule, 2, 120) &&
+      isValidString(data.advisor, 2, 120) &&
+      isValidString(data.descriptionHtml, 1, 20000) &&
+      isValidString(data.imageUrl, 1, 500) &&
+      isValidString(data.achievement, 0, 200) &&
+      data.order is number && data.order >= 0 && data.order <= 500 &&
+      data.updatedAt == request.time;
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll([
+        'ownerUid', 'studentName', 'email', 'phone', 'targetMajor', 'message', 'status', 'createdAt'
+      ]) && data.keys().hasOnly([
+        'ownerUid', 'studentName', 'email', 'phone', 'targetMajor', 'message', 'status', 'createdAt'
+      ]) &&
+      isValidString(data.ownerUid, 0, 128) &&
+      isValidString(data.studentName, 2, 120) &&
+      isValidString(data.email, 4, 120) &&
+      isValidString(data.phone, 6, 30) &&
+      isValidString(data.targetMajor, 2, 120) &&
+      isValidString(data.message, 2, 1000) &&
+      data.status in ['baru', 'diproses', 'selesai'] &&
+      data.createdAt == request.time;
+    }
+
+    function isValidUserProfile(data, uid) {
+      return data.keys().hasAll([
+        'uid', 'displayName', 'email', 'photoUrl', 'accountType',
+        'preferredMajor', 'savedMajorIds', 'savedNewsIds', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'uid', 'displayName', 'email', 'photoUrl', 'accountType',
+        'preferredMajor', 'savedMajorIds', 'savedNewsIds', 'createdAt', 'updatedAt'
+      ]) &&
+      data.uid == uid &&
+      isValidString(data.displayName, 1, 120) &&
+      isValidString(data.email, 4, 120) &&
+      isValidString(data.photoUrl, 0, 500) &&
+      data.accountType in ['calon-siswa', 'orang-tua', 'alumni', 'umum'] &&
+      isValidString(data.preferredMajor, 0, 140) &&
+      isValidIdArray(data.savedMajorIds, 20) &&
+      isValidIdArray(data.savedNewsIds, 30) &&
+      data.updatedAt == request.time;
+    }
+
+    function isValidMediaItem(data) {
+      return data.keys().hasAll([
+        'name', 'kind', 'url', 'storagePath', 'mimeType', 'sizeBytes', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'name', 'kind', 'url', 'storagePath', 'mimeType', 'sizeBytes', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidString(data.name, 1, 160) &&
+      data.kind in ['image', 'video', 'document'] &&
+      isValidString(data.url, 1, 2000) &&
+      isValidString(data.storagePath, 0, 500) &&
+      isValidString(data.mimeType, 0, 120) &&
+      data.sizeBytes is number && data.sizeBytes >= 0 && data.sizeBytes <= 104857600 &&
+      data.updatedAt == request.time;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'role', 'createdAt']) &&
+        isValidString(data.email, 4, 120) &&
+        data.role in ['superadmin', 'editor'] &&
+        data.createdAt == request.time;
+    }
+
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+      allow list, create, update, delete: if false;
+    }
+
+    match /site_config/{configId} {
+      allow get: if isValidId(configId);
+      allow list: if true;
+      allow create: if isValidId(configId) && isAdmin() && isValidSiteConfig(incoming());
+      allow update: if isValidId(configId) && isAdmin() && isValidSiteConfig(incoming());
+      allow delete: if false;
+    }
+
+    match /sections/{sectionId} {
+      allow get: if isValidId(sectionId);
+      allow list: if true;
+      allow create: if isValidId(sectionId) && isAdmin() && isValidHomeSection(incoming());
+      allow update: if isValidId(sectionId) && isAdmin() && isValidHomeSection(incoming());
+      allow delete: if isValidId(sectionId) && isAdmin();
+    }
+
+    match /majors/{majorId} {
+      allow get: if isValidId(majorId);
+      allow list: if true;
+      allow create: if isValidId(majorId) && isAdmin() && isValidMajor(incoming());
+      allow update: if isValidId(majorId) && isAdmin() && isValidMajor(incoming());
+      allow delete: if isValidId(majorId) && isAdmin();
+    }
+
+    match /news/{newsId} {
+      allow get: if isValidId(newsId);
+      allow list: if true;
+      allow create: if isValidId(newsId) && isAdmin() && isValidNewsArticle(incoming());
+      allow update: if isValidId(newsId) && isAdmin() && isValidNewsArticle(incoming());
+      allow delete: if isValidId(newsId) && isAdmin();
+    }
+
+    match /videos/{videoId} {
+      allow get: if isValidId(videoId);
+      allow list: if true;
+      allow create: if isValidId(videoId) && isAdmin() && isValidVideoItem(incoming());
+      allow update: if isValidId(videoId) && isAdmin() && isValidVideoItem(incoming());
+      allow delete: if isValidId(videoId) && isAdmin();
+    }
+
+    match /activities/{activityId} {
+      allow get: if isValidId(activityId);
+      allow list: if true;
+      allow create: if isValidId(activityId) && isAdmin() && isValidActivityItem(incoming());
+      allow update: if isValidId(activityId) && isAdmin() && isValidActivityItem(incoming());
+      allow delete: if isValidId(activityId) && isAdmin();
+    }
+
+    match /media/{mediaId} {
+      allow get: if isValidId(mediaId);
+      allow list: if true;
+      allow create: if isValidId(mediaId) && isAdmin() && isValidMediaItem(incoming()) && incoming().createdAt == request.time;
+      allow update: if isValidId(mediaId) && isAdmin() && isValidMediaItem(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(mediaId) && isAdmin();
+    }
+
+    match /inquiries/{inquiryId} {
+      allow get: if isValidId(inquiryId) && (isAdmin() || (isVerified() && existing().ownerUid == request.auth.uid));
+      allow list: if isAdmin() || (isVerified() && resource.data.ownerUid == request.auth.uid);
+      allow create: if isValidId(inquiryId) &&
+        isValidInquiry(incoming()) &&
+        incoming().status == 'baru' &&
+        (incoming().ownerUid == '' || (isVerified() && incoming().ownerUid == request.auth.uid));
+      allow update: if isValidId(inquiryId) && isAdmin() &&
+        isValidInquiry(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isValidId(inquiryId) && isAdmin();
+    }
+
+    match /users/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(uid) &&
+        isOwner(uid) &&
+        isValidUserProfile(incoming(), uid) &&
+        incoming().createdAt == request.time;
+      allow update: if isValidId(uid) &&
+        isOwner(uid) &&
+        isValidUserProfile(incoming(), uid) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().uid == existing().uid &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'photoUrl', 'accountType', 'preferredMajor',
+          'savedMajorIds', 'savedNewsIds', 'updatedAt'
+        ]);
+      allow delete: if isValidId(uid) && isAdmin();
+    }
+
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && (isAdmin() || (isVerified() && request.auth.uid == uid));
+      allow list: if isAdmin();
+      allow create: if isValidId(uid) && isAdmin() && isValidAdminUser(incoming());
+      allow update: if isValidId(uid) && isAdmin() && isValidAdminUser(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(uid) && isAdmin() && request.auth.uid != uid;
+    }
+  }
+}

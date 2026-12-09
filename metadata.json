@@ -1,0 +1,6 @@
+{
+  "name": "SMK Negeri Bakti Nusantara",
+  "description": "Portal profil resmi SMK Negeri Bakti Nusantara lengkap dengan program kejuruan, berita, galeri video, kegiatan siswa, dan sistem manajemen konten.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

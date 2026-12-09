@@ -1,0 +1,15 @@
+node_modules
+dist
+build
+coverage
+.git
+.aistudio
+data
+uploads
+docker-data
+docker-uploads
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store

@@ -1,0 +1,76 @@
+services:
+  web:
+    # Untuk memakai image pre-built dari Docker Hub, beri tanda komentar pada "build: ."
+    # lalu aktifkan baris "image:" di bawah dengan nama repositori Docker Hub Anda:
+    # image: username-anda/smk-bakti-nusantara:latest
+    build: .
+    container_name: smk-portal-web
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      SELF_HOSTED: "true"
+      # Pilihan database: sqlite (default siap pakai), postgres, mysql, json, firestore
+      DB_DRIVER: ${DB_DRIVER:-sqlite}
+      # Opsional: set password admin awal panel /su. Jika kosong, klaim password pada kunjungan pertama ke /su
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      # Opsional: secret sesi HMAC (disarankan diisi string acak panjang untuk produksi)
+      SESSION_SECRET: ${SESSION_SECRET:-}
+      # Isi salah satu jika menggunakan driver postgres atau mysql
+      DATABASE_URL: ${DATABASE_URL:-}
+      MYSQL_URL: ${MYSQL_URL:-}
+      DATA_DIR: /app/data
+      UPLOAD_DIR: /app/uploads
+    volumes:
+      - smk_data:/app/data
+      - smk_uploads:/app/uploads
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  # Jalankan dengan: DB_DRIVER=postgres DATABASE_URL=postgres://smk_admin:ganti_password_postgres@postgres:5432/smk_portal docker compose --profile postgres up -d
+  postgres:
+    image: postgres:16-alpine
+    container_name: smk-portal-postgres
+    profiles: ["postgres"]
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-smk_portal}
+      POSTGRES_USER: ${POSTGRES_USER:-smk_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ganti_password_postgres}
+    volumes:
+      - smk_pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-smk_admin} -d $${POSTGRES_DB:-smk_portal}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Jalankan dengan: DB_DRIVER=mysql MYSQL_URL=mysql://smk_admin:ganti_password_mysql@mysql:3306/smk_portal docker compose --profile mysql up -d
+  mysql:
+    image: mysql:8.4
+    container_name: smk-portal-mysql
+    profiles: ["mysql"]
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-smk_portal}
+      MYSQL_USER: ${MYSQL_USER:-smk_admin}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-ganti_password_mysql}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-ganti_password_root_mysql}
+    volumes:
+      - smk_mysqldata:/var/lib/mysql
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  smk_data:
+  smk_uploads:
+  smk_pgdata:
+  smk_mysqldata:
