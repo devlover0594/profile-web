@@ -27,7 +27,7 @@ export const DEFAULT_SCHOOL_DATA: SchoolDataState = {
     "statMajorsCount": "7",
     "themeConcept": "parallax",
     "layoutStyle": "hero-featured",
-    "animLoadingEffect": "progress-bar",
+    "animLoadingEffect": "skeleton-screen",
     "animEntranceEffect": "slide-up",
     "animHeroImageEffect": "ken-burns",
     "animSpeed": "normal",
