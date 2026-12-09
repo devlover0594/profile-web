@@ -60,6 +60,7 @@ service cloud.firestore {
         'animLoadingEffect', 'animEntranceEffect', 'animHeroImageEffect',
         'animSpeed', 'animStaggerEnabled', 'animScrollTriggerEnabled',
         'animCounterEnabled', 'animHoverLiftEnabled', 'animScrollProgressEnabled',
+        'bgStyle', 'bgPreset', 'bgImageUrl', 'bgImageOpacity', 'bgAnimated',
         'updatedAt'
       ]) && data.keys().hasOnly([
         'schoolName', 'tagline', 'heroTitle', 'heroSubtitle', 'heroImageUrl',
@@ -71,6 +72,7 @@ service cloud.firestore {
         'animLoadingEffect', 'animEntranceEffect', 'animHeroImageEffect',
         'animSpeed', 'animStaggerEnabled', 'animScrollTriggerEnabled',
         'animCounterEnabled', 'animHoverLiftEnabled', 'animScrollProgressEnabled',
+        'bgStyle', 'bgPreset', 'bgImageUrl', 'bgImageOpacity', 'bgAnimated',
         'updatedAt'
       ]) &&
       isValidString(data.schoolName, 2, 120) &&
@@ -116,6 +118,11 @@ service cloud.firestore {
       data.animCounterEnabled is bool &&
       data.animHoverLiftEnabled is bool &&
       data.animScrollProgressEnabled is bool &&
+      data.bgStyle in ['theme', 'gradient', 'mesh', 'pattern', 'image'] &&
+      isValidString(data.bgPreset, 0, 40) &&
+      isValidString(data.bgImageUrl, 0, 500) &&
+      data.bgImageOpacity is number && data.bgImageOpacity >= 0 && data.bgImageOpacity <= 90 &&
+      data.bgAnimated is bool &&
       data.updatedAt == request.time;
     }
 

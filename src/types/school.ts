@@ -39,6 +39,8 @@ export type HeroImageEffect =
 
 export type AnimationSpeed = 'cepat' | 'normal' | 'lambat';
 
+export type BackgroundStyle = 'theme' | 'gradient' | 'mesh' | 'pattern' | 'image';
+
 export type SectionKind =
   | 'hero'
   | 'profile'
@@ -82,6 +84,11 @@ export interface SiteConfig {
   animCounterEnabled: boolean;
   animHoverLiftEnabled: boolean;
   animScrollProgressEnabled: boolean;
+  bgStyle: BackgroundStyle;
+  bgPreset: string;
+  bgImageUrl: string;
+  bgImageOpacity: number;
+  bgAnimated: boolean;
 }
 
 export interface HomeSection {

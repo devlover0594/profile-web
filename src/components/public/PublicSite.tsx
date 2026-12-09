@@ -8,6 +8,7 @@ import {
   VideoItem,
 } from '../../types/school';
 import { ActivitiesSection } from './ActivitiesSection';
+import { BackgroundLayer } from './BackgroundLayer';
 import { ContactFooterSection } from './ContactFooterSection';
 import { HeroSection } from './HeroSection';
 import { MajorsSection } from './MajorsSection';
@@ -67,11 +68,14 @@ export function PublicSite({ data }: PublicSiteProps) {
       data-hero-effect={config.animHeroImageEffect}
       className={`min-h-screen flex flex-col overflow-x-clip transition-colors ${theme.pageBg}`}
     >
+      <BackgroundLayer config={config} theme={theme} />
+
       <ScrollProgressBar
         enabled={config.animScrollProgressEnabled}
         theme={theme}
       />
 
+      <div className="relative z-10">
       <PublicHeader
         schoolName={config.schoolName}
         theme={theme}
@@ -179,6 +183,7 @@ export function PublicSite({ data }: PublicSiteProps) {
         theme={theme}
         onOpenPpdb={() => openPpdb()}
       />
+      </div>
 
       {selectedMajor && (
         <MajorDetailModal

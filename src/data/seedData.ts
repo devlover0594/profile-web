@@ -35,7 +35,12 @@ export const DEFAULT_SCHOOL_DATA: SchoolDataState = {
     "animScrollTriggerEnabled": true,
     "animCounterEnabled": true,
     "animHoverLiftEnabled": true,
-    "animScrollProgressEnabled": true
+    "animScrollProgressEnabled": true,
+    "bgStyle": "mesh",
+    "bgPreset": "mesh-blue",
+    "bgImageUrl": "",
+    "bgImageOpacity": 45,
+    "bgAnimated": true
   },
   "sections": [
     {

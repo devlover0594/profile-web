@@ -205,6 +205,40 @@
   will-change: transform;
 }
 
+@keyframes bgPan {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes bgMeshFloat {
+  0% {
+    background-position: 0% 0%;
+    transform: scale(1);
+  }
+  50% {
+    background-position: 100% 100%;
+    transform: scale(1.04);
+  }
+  100% {
+    background-position: 0% 0%;
+    transform: scale(1);
+  }
+}
+
+.bg-animate-pan {
+  animation: bgPan 22s ease-in-out infinite alternate;
+  will-change: background-position;
+}
+
+.bg-animate-mesh {
+  animation: bgMeshFloat 26s ease-in-out infinite;
+  will-change: background-position, transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -213,6 +247,10 @@
     animation: none;
   }
   .ken-burns-active {
+    animation: none;
+  }
+  .bg-animate-pan,
+  .bg-animate-mesh {
     animation: none;
   }
 }

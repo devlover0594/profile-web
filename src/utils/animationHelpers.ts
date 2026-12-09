@@ -1,5 +1,6 @@
 import type {
   AnimationSpeed,
+  BackgroundStyle,
   EntranceEffect,
   HeroImageEffect,
   LoadingEffect,
@@ -32,6 +33,12 @@ const VALID_HERO_IMAGE_EFFECTS: HeroImageEffect[] = [
 ];
 
 const VALID_ANIMATION_SPEEDS: AnimationSpeed[] = ['cepat', 'normal', 'lambat'];
+
+const VALID_BG_STYLES: BackgroundStyle[] = ['theme', 'gradient', 'mesh', 'pattern', 'image'];
+
+export function isValidBackgroundStyle(value: string): value is BackgroundStyle {
+  return VALID_BG_STYLES.includes(value as BackgroundStyle);
+}
 
 export function isValidLoadingEffect(value: string): value is LoadingEffect {
   return VALID_LOADING_EFFECTS.includes(value as LoadingEffect);
@@ -242,5 +249,20 @@ export function normalizeSiteConfig(
       typeof raw.animScrollProgressEnabled === 'boolean'
         ? raw.animScrollProgressEnabled
         : defaults.animScrollProgressEnabled,
+    bgStyle: isValidBackgroundStyle(String(raw.bgStyle || ''))
+      ? (raw.bgStyle as BackgroundStyle)
+      : defaults.bgStyle,
+    bgPreset:
+      typeof raw.bgPreset === 'string' && raw.bgPreset.trim()
+        ? raw.bgPreset.trim().slice(0, 40)
+        : defaults.bgPreset,
+    bgImageUrl:
+      typeof raw.bgImageUrl === 'string' ? raw.bgImageUrl.trim().slice(0, 500) : defaults.bgImageUrl,
+    bgImageOpacity:
+      typeof raw.bgImageOpacity === 'number' && Number.isFinite(raw.bgImageOpacity)
+        ? Math.max(0, Math.min(90, Math.round(raw.bgImageOpacity)))
+        : defaults.bgImageOpacity,
+    bgAnimated:
+      typeof raw.bgAnimated === 'boolean' ? raw.bgAnimated : defaults.bgAnimated,
   };
 }

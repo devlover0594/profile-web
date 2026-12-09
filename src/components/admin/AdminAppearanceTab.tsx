@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, Eye, Play, RotateCcw } from 'lucide-react';
+import { Check, Eye, Image as ImageIcon, Play, RotateCcw } from 'lucide-react';
 import { motion } from 'motion/react';
 import {
   ANIMATION_SPEED_LIST,
@@ -9,18 +9,25 @@ import {
   LOADING_EFFECT_LIST,
 } from '../../config/animations';
 import {
+  BACKGROUND_STYLE_LIST,
+  GRADIENT_PRESETS,
+  MESH_PRESETS,
+  PATTERN_PRESETS,
+  resolveBackground,
+} from '../../config/backgrounds';
+import {
   LAYOUT_STYLE_LIST,
   THEME_CONCEPTS,
   THEME_CONCEPT_LIST,
 } from '../../config/themes';
-import { SiteConfig } from '../../types/school';
-import {
+import { SiteConfig } from '../../types/school';import {
   getEntranceVariants,
   getSpeedTiming,
   getStaggerDelay,
 } from '../../utils/animationHelpers';
 import { SmartImage } from '../common/SmartImage';
 import { PageLoadExperience } from '../public/PageLoadExperience';
+import { MediaSelectField } from './AdminContentTabs';
 
 interface AdminAppearanceTabProps {
   config: SiteConfig;
@@ -603,6 +610,209 @@ export function AdminAppearanceTab({
                     </div>
                   </motion.div>
                 ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Latar / Background Website */}
+      <section className="space-y-5 pt-6 border-t border-slate-200 dark:border-slate-800">
+        <div>
+          <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+            4. Latar / Background Website
+          </h3>
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
+            Tambahkan sentuhan visual pada latar halaman: gradien, mesh, pola, atau
+            foto. Semua dapat diatur bebas dan langsung terlihat di situs publik.
+          </p>
+        </div>
+
+        {/* Style picker */}
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+          {BACKGROUND_STYLE_LIST.map((opt) => {
+            const active = config.bgStyle === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                disabled={saving}
+                aria-pressed={active}
+                onClick={() =>
+                  onUpdateConfigPatch({ bgStyle: opt.id }, `Background "${opt.name}" diterapkan`)
+                }
+                className={`text-left p-3.5 rounded-xl border transition-all cursor-pointer ${
+                  active
+                    ? 'border-blue-700 dark:border-blue-500 bg-blue-50/50 dark:bg-blue-950/40 ring-2 ring-blue-700/20 dark:ring-blue-500/30'
+                    : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700'
+                }`}
+              >
+                <div className="flex items-center justify-between mb-1.5">
+                  <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{opt.name}</p>
+                  {active && (
+                    <Check className="w-3.5 h-3.5 text-blue-700 dark:text-blue-400 shrink-0" aria-hidden="true" />
+                  )}
+                </div>
+                <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">{opt.description}</p>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Preset picker for gradient / mesh / pattern */}
+        {(config.bgStyle === 'gradient' || config.bgStyle === 'mesh') && (
+          <div className="space-y-2">
+            <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+              Pilihan {config.bgStyle === 'gradient' ? 'Gradien' : 'Mesh'}
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+              {(config.bgStyle === 'gradient' ? GRADIENT_PRESETS : MESH_PRESETS).map((preset) => {
+                const active = config.bgPreset === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    disabled={saving}
+                    aria-pressed={active}
+                    onClick={() => onUpdateConfigPatch({ bgPreset: preset.id }, `Preset latar "${preset.name}" diterapkan`)}
+                    className={`rounded-xl border overflow-hidden cursor-pointer transition-all ${
+                      active ? 'ring-2 ring-blue-700/60 border-blue-700 dark:border-blue-500' : 'border-slate-200 dark:border-slate-800 hover:border-slate-300'
+                    }`}
+                  >
+                    <div
+                      className="h-14 w-full"
+                      style={{ backgroundImage: activeTheme.isDark ? preset.dark : preset.light }}
+                      aria-hidden="true"
+                    />
+                    <div className="px-2.5 py-1.5 text-left bg-white dark:bg-slate-900">
+                      <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">{preset.name}</p>
+                      <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">{preset.description}</p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {config.bgStyle === 'pattern' && (
+          <div className="space-y-2">
+            <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+              Pilihan Pola
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+              {PATTERN_PRESETS.map((preset) => {
+                const active = config.bgPreset === preset.id;
+                const preview = resolveBackground(
+                  { ...config, bgStyle: 'pattern', bgPreset: preset.id },
+                  activeTheme
+                );
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    disabled={saving}
+                    aria-pressed={active}
+                    onClick={() => onUpdateConfigPatch({ bgPreset: preset.id }, `Pola latar "${preset.name}" diterapkan`)}
+                    className={`rounded-xl border overflow-hidden cursor-pointer transition-all ${
+                      active ? 'ring-2 ring-blue-700/60 border-blue-700 dark:border-blue-500' : 'border-slate-200 dark:border-slate-800 hover:border-slate-300'
+                    }`}
+                  >
+                    <div className="h-14 w-full" style={preview?.style} aria-hidden="true" />
+                    <div className="px-2.5 py-1.5 text-left bg-white dark:bg-slate-900">
+                      <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">{preset.name}</p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {config.bgStyle === 'image' && (
+          <div className="space-y-4 p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl">
+            <MediaSelectField
+              label="Gambar Latar (dari Storage / URL)"
+              value={config.bgImageUrl}
+              onChange={(url) => onUpdateConfigPatch({ bgImageUrl: url }, 'Gambar latar diperbarui')}
+              mediaItems={[]}
+              placeholder="/src/assets/images/... atau https://..."
+            />
+            <div>
+              <label className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <span className="inline-flex items-center gap-1.5">
+                  <ImageIcon className="w-3.5 h-3.5" aria-hidden="true" />
+                  Tingkat Redup (Overlay)
+                </span>
+                <span className="tabular-nums">{config.bgImageOpacity}%</span>
+              </label>
+              <input
+                type="range"
+                min={0}
+                max={90}
+                step={5}
+                value={config.bgImageOpacity}
+                onChange={(e) =>
+                  onUpdateConfigPatch({ bgImageOpacity: Number(e.target.value) }, 'Overlay latar diperbarui')
+                }
+                className="w-full accent-blue-700 cursor-pointer"
+              />
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+                Semakin tinggi, semakin redup agar teks tetap mudah dibaca.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {(config.bgStyle === 'gradient' || config.bgStyle === 'mesh') && (
+          <div className="flex items-center justify-between gap-4 p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl">
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                Latar Bergerak (Animasi Gradien / Mesh)
+              </p>
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+                Warna latar bergerak sangat halus. Otomatis berhenti bila perangkat
+                pengunjung mengaktifkan mode hemat gerak.
+              </p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={config.bgAnimated}
+              aria-label="Latar bergerak"
+              disabled={saving}
+              onClick={() => onUpdateConfigPatch({ bgAnimated: !config.bgAnimated }, `Latar bergerak ${!config.bgAnimated ? 'diaktifkan' : 'dinonaktifkan'}`)}
+              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
+                config.bgAnimated ? 'bg-blue-700' : 'bg-slate-300 dark:bg-slate-700'
+              }`}
+            >
+              <span className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition ${config.bgAnimated ? 'translate-x-5' : 'translate-x-0'}`} />
+            </button>
+          </div>
+        )}
+
+        {/* Live full-width preview */}
+        <div className="space-y-2">
+          <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+            Pratinjau Latar
+          </p>
+          <div
+            className={`relative h-40 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden ${
+              resolveBackground(config, activeTheme)?.className ?? ''
+            }`}
+            style={{
+              backgroundColor: activeTheme.swatchBg,
+              ...(resolveBackground(config, activeTheme)?.style ?? {}),
+            }}
+          >
+            <div className="absolute inset-0 flex items-center justify-center p-6 text-center">
+              <div className="max-w-md">
+                <p className={`text-lg font-bold ${activeTheme.textPrimary}`}>
+                  {config.schoolName || 'Nama Sekolah'}
+                </p>
+                <p className={`text-sm mt-1 ${activeTheme.textMuted}`}>
+                  {config.tagline || 'Tagline sekolah'}
+                </p>
               </div>
             </div>
           </div>
