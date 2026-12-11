@@ -41,6 +41,8 @@ export type AnimationSpeed = 'cepat' | 'normal' | 'lambat';
 
 export type BackgroundStyle = 'theme' | 'gradient' | 'mesh' | 'pattern' | 'image';
 
+export type TeachersLayout = 'grid' | 'carousel' | 'coverflow' | 'preview' | 'list';
+
 export type SectionKind =
   | 'hero'
   | 'profile'
@@ -93,6 +95,7 @@ export interface SiteConfig {
   bgColorTo: string;
   bgColorAccent: string;
   bgGradientAngle: number;
+  teachersLayout: TeachersLayout;
 }
 
 export interface HomeSection {

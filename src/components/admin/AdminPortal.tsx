@@ -1504,6 +1504,9 @@ export function AdminPortal({
             <TeachersManagerTab
               teachers={data.teachers}
               mediaItems={data.media}
+              config={data.config}
+              saving={saving}
+              onUpdateConfigPatch={handleUpdateAppearancePatch}
               onSaveTeacher={handleSaveTeacher}
               onDeleteTeacher={handleDeleteTeacher}
               onReorderTeachers={handleReorderTeachers}

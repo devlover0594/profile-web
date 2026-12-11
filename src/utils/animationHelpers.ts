@@ -5,6 +5,7 @@ import type {
   HeroImageEffect,
   LoadingEffect,
   SiteConfig,
+  TeachersLayout,
 } from '../types/school.ts';
 
 const VALID_LOADING_EFFECTS: LoadingEffect[] = [
@@ -38,6 +39,12 @@ const VALID_BG_STYLES: BackgroundStyle[] = ['theme', 'gradient', 'mesh', 'patter
 
 export function isValidBackgroundStyle(value: string): value is BackgroundStyle {
   return VALID_BG_STYLES.includes(value as BackgroundStyle);
+}
+
+const VALID_TEACHERS_LAYOUTS: TeachersLayout[] = ['grid', 'carousel', 'coverflow', 'preview', 'list'];
+
+export function isValidTeachersLayout(value: string): value is TeachersLayout {
+  return VALID_TEACHERS_LAYOUTS.includes(value as TeachersLayout);
 }
 
 export function isValidLoadingEffect(value: string): value is LoadingEffect {
@@ -280,5 +287,8 @@ export function normalizeSiteConfig(
       typeof raw.bgGradientAngle === 'number' && Number.isFinite(raw.bgGradientAngle)
         ? ((Math.round(raw.bgGradientAngle) % 360) + 360) % 360
         : defaults.bgGradientAngle,
+    teachersLayout: isValidTeachersLayout(String(raw.teachersLayout || ''))
+      ? (raw.teachersLayout as TeachersLayout)
+      : defaults.teachersLayout,
   };
 }

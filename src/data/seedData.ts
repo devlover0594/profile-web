@@ -44,7 +44,8 @@ export const DEFAULT_SCHOOL_DATA: SchoolDataState = {
     "bgColorFrom": "#0EA5E9",
     "bgColorTo": "#6366F1",
     "bgColorAccent": "#22D3EE",
-    "bgGradientAngle": 135
+    "bgGradientAngle": 135,
+    "teachersLayout": "grid"
   },
   "sections": [
     {

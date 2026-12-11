@@ -9,7 +9,9 @@ import {
   MediaKind,
   NewsArticle,
   SectionKind,
+  SiteConfig,
   Teacher,
+  TeachersLayout,
   VideoItem,
 } from '../../types/school';
 import { parseVideoEmbedUrl } from '../../utils/contentHelpers';
@@ -25,6 +27,14 @@ const SECTION_KIND_OPTIONS: { value: SectionKind; label: string }[] = [
   { value: 'activities', label: 'Kegiatan & Ekstrakurikuler' },
   { value: 'teachers', label: 'Guru & Staf' },
   { value: 'contact', label: 'Kontak & PPDB' },
+];
+
+const TEACHERS_LAYOUT_OPTIONS: { value: TeachersLayout; label: string; description: string }[] = [
+  { value: 'grid', label: 'Grid', description: 'Kisi kartu foto rapi, responsif 2–4 kolom.' },
+  { value: 'coverflow', label: 'Cover Flow', description: 'Kartu 3D berputar, kartu tengah jadi fokus.' },
+  { value: 'preview', label: 'Preview', description: 'Sorotan besar + galeri thumbnail untuk memilih.' },
+  { value: 'carousel', label: 'Carousel', description: 'Rel geser horizontal dengan snap.' },
+  { value: 'list', label: 'Daftar', description: 'Baris ringkas foto + nama + jabatan.' },
 ];
 
 export function MediaSelectField({
@@ -1167,12 +1177,18 @@ export function VideosManagerTab({
 export function TeachersManagerTab({
   teachers,
   mediaItems,
+  config,
+  saving,
+  onUpdateConfigPatch,
   onSaveTeacher,
   onDeleteTeacher,
   onReorderTeachers,
 }: {
   teachers: Teacher[];
   mediaItems: MediaItem[];
+  config: SiteConfig;
+  saving: boolean;
+  onUpdateConfigPatch: (patch: Partial<SiteConfig>, statusText?: string) => Promise<void>;
   onSaveTeacher: (item: Teacher) => Promise<void>;
   onDeleteTeacher: (id: string) => Promise<void>;
   onReorderTeachers: (next: Teacher[]) => Promise<void>;
@@ -1233,6 +1249,38 @@ export function TeachersManagerTab({
           <Plus className="w-4 h-4" aria-hidden="true" />
           <span>Tambah Guru / Staf</span>
         </button>
+      </div>
+
+      {/* Layout & effect picker for teacher cards */}
+      <div className="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl space-y-3">
+        <div>
+          <p className="text-sm font-bold text-slate-900 dark:text-slate-100">Tampilan & Efek Kartu Guru</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            Pilih cara kartu guru/staf ditampilkan di situs publik. Efek animasi mengikuti pengaturan di tab Tampilan.
+          </p>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+          {TEACHERS_LAYOUT_OPTIONS.map((opt) => {
+            const active = (config.teachersLayout || 'grid') === opt.value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                disabled={saving}
+                aria-pressed={active}
+                onClick={() => onUpdateConfigPatch({ teachersLayout: opt.value }, `Tampilan guru "${opt.label}" diterapkan`)}
+                className={`text-left p-3 rounded-lg border transition-all cursor-pointer ${
+                  active
+                    ? 'border-blue-700 dark:border-blue-500 bg-blue-50/50 dark:bg-blue-950/40 ring-2 ring-blue-700/20 dark:ring-blue-500/30'
+                    : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700'
+                }`}
+              >
+                <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{opt.label}</p>
+                <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5 leading-snug">{opt.description}</p>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {editing && (
