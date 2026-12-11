@@ -14,6 +14,7 @@ import {
   TeachersLayout,
   VideoItem,
 } from '../../types/school';
+import { CardLayout as CardLayoutType } from '../../types/school';
 import { parseVideoEmbedUrl } from '../../utils/contentHelpers';
 import { RichTextEditor } from './RichTextEditor';
 import { SortableList } from './SortableList';
@@ -36,6 +37,59 @@ const TEACHERS_LAYOUT_OPTIONS: { value: TeachersLayout; label: string; descripti
   { value: 'carousel', label: 'Carousel', description: 'Rel geser horizontal dengan snap.' },
   { value: 'list', label: 'Daftar', description: 'Baris ringkas foto + nama + jabatan.' },
 ];
+
+const CARD_LAYOUT_OPTIONS: { value: CardLayoutType; label: string; description: string }[] = [
+  { value: 'grid', label: 'Grid', description: 'Kisi kartu rapi & responsif.' },
+  { value: 'carousel', label: 'Carousel', description: 'Rel geser horizontal dengan snap.' },
+  { value: 'coverflow', label: 'Cover Flow', description: 'Kartu 3D berputar, tengah jadi fokus.' },
+  { value: 'spotlight', label: 'Spotlight', description: 'Sorotan besar + galeri thumbnail pilihan.' },
+  { value: 'list', label: 'Daftar', description: 'Baris ringkas gambar + ringkasan.' },
+];
+
+function SectionLayoutPanel({
+  title,
+  hint,
+  value,
+  saving,
+  onChange,
+}: {
+  title: string;
+  hint: string;
+  value: CardLayoutType;
+  saving: boolean;
+  onChange: (next: CardLayoutType) => void;
+}) {
+  return (
+    <div className="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl space-y-3">
+      <div>
+        <p className="text-sm font-bold text-slate-900 dark:text-slate-100">{title}</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{hint}</p>
+      </div>
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+        {CARD_LAYOUT_OPTIONS.map((opt) => {
+          const active = (value || 'grid') === opt.value;
+          return (
+            <button
+              key={opt.value}
+              type="button"
+              disabled={saving}
+              aria-pressed={active}
+              onClick={() => onChange(opt.value)}
+              className={`text-left p-3 rounded-lg border transition-all cursor-pointer ${
+                active
+                  ? 'border-blue-700 dark:border-blue-500 bg-blue-50/50 dark:bg-blue-950/40 ring-2 ring-blue-700/20 dark:ring-blue-500/30'
+                  : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700'
+              }`}
+            >
+              <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{opt.label}</p>
+              <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5 leading-snug">{opt.description}</p>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 export function MediaSelectField({
   label,
@@ -424,12 +478,18 @@ export function SectionsManagerTab({
 export function MajorsManagerTab({
   majors,
   mediaItems,
+  config,
+  saving,
+  onUpdateConfigPatch,
   onSaveMajor,
   onDeleteMajor,
   onReorderMajors,
 }: {
   majors: Major[];
   mediaItems: MediaItem[];
+  config: SiteConfig;
+  saving: boolean;
+  onUpdateConfigPatch: (patch: Partial<SiteConfig>, statusText?: string) => Promise<void>;
   onSaveMajor: (item: Major) => Promise<void>;
   onDeleteMajor: (id: string) => Promise<void>;
   onReorderMajors: (next: Major[]) => Promise<void>;
@@ -493,6 +553,14 @@ export function MajorsManagerTab({
           <span>Tambah Kejuruan</span>
         </button>
       </div>
+
+      <SectionLayoutPanel
+        title="Tampilan & Efek Kartu Kejuruan"
+        hint="Cara kartu program kejuruan ditampilkan di situs publik."
+        value={config.majorsLayout}
+        saving={saving}
+        onChange={(next) => onUpdateConfigPatch({ majorsLayout: next }, `Tampilan kejuruan "${next}" diterapkan`)}
+      />
 
       {editing && (
         <form
@@ -675,12 +743,18 @@ export function MajorsManagerTab({
 export function NewsManagerTab({
   news,
   mediaItems,
+  config,
+  saving,
+  onUpdateConfigPatch,
   onSaveNews,
   onDeleteNews,
   onReorderNews,
 }: {
   news: NewsArticle[];
   mediaItems: MediaItem[];
+  config: SiteConfig;
+  saving: boolean;
+  onUpdateConfigPatch: (patch: Partial<SiteConfig>, statusText?: string) => Promise<void>;
   onSaveNews: (item: NewsArticle) => Promise<void>;
   onDeleteNews: (id: string) => Promise<void>;
   onReorderNews: (next: NewsArticle[]) => Promise<void>;
@@ -750,6 +824,14 @@ export function NewsManagerTab({
           <span>Tulis Berita Baru</span>
         </button>
       </div>
+
+      <SectionLayoutPanel
+        title="Tampilan & Efek Berita"
+        hint="Mode 'Grid' mempertahankan Headline Utama + kisi. Mode lain menampilkan hasil filter dalam tata letak alternatif."
+        value={config.newsLayout}
+        saving={saving}
+        onChange={(next) => onUpdateConfigPatch({ newsLayout: next }, `Tampilan berita "${next}" diterapkan`)}
+      />
 
       {editing && (
         <form
@@ -954,12 +1036,18 @@ export function NewsManagerTab({
 export function VideosManagerTab({
   videos,
   mediaItems,
+  config,
+  saving,
+  onUpdateConfigPatch,
   onSaveVideo,
   onDeleteVideo,
   onReorderVideos,
 }: {
   videos: VideoItem[];
   mediaItems: MediaItem[];
+  config: SiteConfig;
+  saving: boolean;
+  onUpdateConfigPatch: (patch: Partial<SiteConfig>, statusText?: string) => Promise<void>;
   onSaveVideo: (item: VideoItem) => Promise<void>;
   onDeleteVideo: (id: string) => Promise<void>;
   onReorderVideos: (next: VideoItem[]) => Promise<void>;
@@ -1022,6 +1110,14 @@ export function VideosManagerTab({
           <span>Tambah Video</span>
         </button>
       </div>
+
+      <SectionLayoutPanel
+        title="Tampilan & Efek Galeri Video"
+        hint="Cara kartu video ditampilkan. 'Spotlight' cocok untuk pemutar video + playlist."
+        value={config.videosLayout}
+        saving={saving}
+        onChange={(next) => onUpdateConfigPatch({ videosLayout: next }, `Tampilan video "${next}" diterapkan`)}
+      />
 
       {editing && (
         <form
@@ -1429,12 +1525,18 @@ export function TeachersManagerTab({
 export function ActivitiesManagerTab({
   activities,
   mediaItems,
+  config,
+  saving,
+  onUpdateConfigPatch,
   onSaveActivity,
   onDeleteActivity,
   onReorderActivities,
 }: {
   activities: ActivityItem[];
   mediaItems: MediaItem[];
+  config: SiteConfig;
+  saving: boolean;
+  onUpdateConfigPatch: (patch: Partial<SiteConfig>, statusText?: string) => Promise<void>;
   onSaveActivity: (item: ActivityItem) => Promise<void>;
   onDeleteActivity: (id: string) => Promise<void>;
   onReorderActivities: (next: ActivityItem[]) => Promise<void>;
@@ -1497,6 +1599,14 @@ export function ActivitiesManagerTab({
           <span>Tambah Kegiatan</span>
         </button>
       </div>
+
+      <SectionLayoutPanel
+        title="Tampilan & Efek Kartu Kegiatan"
+        hint="Cara kartu kegiatan/ekstrakurikuler ditampilkan di situs publik."
+        value={config.activitiesLayout}
+        saving={saving}
+        onChange={(next) => onUpdateConfigPatch({ activitiesLayout: next }, `Tampilan kegiatan "${next}" diterapkan`)}
+      />
 
       {editing && (
         <form

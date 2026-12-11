@@ -1464,6 +1464,9 @@ export function AdminPortal({
             <MajorsManagerTab
               majors={data.majors}
               mediaItems={data.media}
+              config={data.config}
+              saving={saving}
+              onUpdateConfigPatch={handleUpdateAppearancePatch}
               onSaveMajor={handleSaveMajor}
               onDeleteMajor={handleDeleteMajor}
               onReorderMajors={handleReorderMajors}
@@ -1474,6 +1477,9 @@ export function AdminPortal({
             <NewsManagerTab
               news={data.news}
               mediaItems={data.media}
+              config={data.config}
+              saving={saving}
+              onUpdateConfigPatch={handleUpdateAppearancePatch}
               onSaveNews={handleSaveNews}
               onDeleteNews={handleDeleteNews}
               onReorderNews={handleReorderNews}
@@ -1484,6 +1490,9 @@ export function AdminPortal({
             <VideosManagerTab
               videos={data.videos}
               mediaItems={data.media}
+              config={data.config}
+              saving={saving}
+              onUpdateConfigPatch={handleUpdateAppearancePatch}
               onSaveVideo={handleSaveVideo}
               onDeleteVideo={handleDeleteVideo}
               onReorderVideos={handleReorderVideos}
@@ -1494,6 +1503,9 @@ export function AdminPortal({
             <ActivitiesManagerTab
               activities={data.activities}
               mediaItems={data.media}
+              config={data.config}
+              saving={saving}
+              onUpdateConfigPatch={handleUpdateAppearancePatch}
               onSaveActivity={handleSaveActivity}
               onDeleteActivity={handleDeleteActivity}
               onReorderActivities={handleReorderActivities}

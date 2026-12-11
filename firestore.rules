@@ -63,6 +63,7 @@ service cloud.firestore {
         'bgStyle', 'bgPreset', 'bgImageUrl', 'bgImageOpacity', 'bgAnimated',
         'bgColorFrom', 'bgColorTo', 'bgColorAccent', 'bgGradientAngle',
         'teachersLayout',
+        'majorsLayout', 'newsLayout', 'videosLayout', 'activitiesLayout',
         'updatedAt'
       ]) && data.keys().hasOnly([
         'schoolName', 'tagline', 'heroTitle', 'heroSubtitle', 'heroImageUrl',
@@ -77,6 +78,7 @@ service cloud.firestore {
         'bgStyle', 'bgPreset', 'bgImageUrl', 'bgImageOpacity', 'bgAnimated',
         'bgColorFrom', 'bgColorTo', 'bgColorAccent', 'bgGradientAngle',
         'teachersLayout',
+        'majorsLayout', 'newsLayout', 'videosLayout', 'activitiesLayout',
         'updatedAt'
       ]) &&
       isValidString(data.schoolName, 2, 120) &&
@@ -132,6 +134,10 @@ service cloud.firestore {
       (data.bgColorAccent == '' || data.bgColorAccent matches '^#[0-9a-fA-F]{6}$') &&
       data.bgGradientAngle is number && data.bgGradientAngle >= 0 && data.bgGradientAngle <= 360 &&
       data.teachersLayout in ['grid', 'carousel', 'coverflow', 'preview', 'list'] &&
+      data.majorsLayout in ['grid', 'carousel', 'coverflow', 'spotlight', 'list'] &&
+      data.newsLayout in ['grid', 'carousel', 'coverflow', 'spotlight', 'list'] &&
+      data.videosLayout in ['grid', 'carousel', 'coverflow', 'spotlight', 'list'] &&
+      data.activitiesLayout in ['grid', 'carousel', 'coverflow', 'spotlight', 'list'] &&
       data.updatedAt == request.time;
     }
 

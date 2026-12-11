@@ -1,6 +1,7 @@
 import type {
   AnimationSpeed,
   BackgroundStyle,
+  CardLayout,
   EntranceEffect,
   HeroImageEffect,
   LoadingEffect,
@@ -45,6 +46,12 @@ const VALID_TEACHERS_LAYOUTS: TeachersLayout[] = ['grid', 'carousel', 'coverflow
 
 export function isValidTeachersLayout(value: string): value is TeachersLayout {
   return VALID_TEACHERS_LAYOUTS.includes(value as TeachersLayout);
+}
+
+const VALID_CARD_LAYOUTS: CardLayout[] = ['grid', 'carousel', 'coverflow', 'spotlight', 'list'];
+
+export function isValidCardLayout(value: string): value is CardLayout {
+  return VALID_CARD_LAYOUTS.includes(value as CardLayout);
 }
 
 export function isValidLoadingEffect(value: string): value is LoadingEffect {
@@ -290,5 +297,17 @@ export function normalizeSiteConfig(
     teachersLayout: isValidTeachersLayout(String(raw.teachersLayout || ''))
       ? (raw.teachersLayout as TeachersLayout)
       : defaults.teachersLayout,
+    majorsLayout: isValidCardLayout(String(raw.majorsLayout || ''))
+      ? (raw.majorsLayout as CardLayout)
+      : defaults.majorsLayout,
+    newsLayout: isValidCardLayout(String(raw.newsLayout || ''))
+      ? (raw.newsLayout as CardLayout)
+      : defaults.newsLayout,
+    videosLayout: isValidCardLayout(String(raw.videosLayout || ''))
+      ? (raw.videosLayout as CardLayout)
+      : defaults.videosLayout,
+    activitiesLayout: isValidCardLayout(String(raw.activitiesLayout || ''))
+      ? (raw.activitiesLayout as CardLayout)
+      : defaults.activitiesLayout,
   };
 }

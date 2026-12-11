@@ -43,6 +43,8 @@ export type BackgroundStyle = 'theme' | 'gradient' | 'mesh' | 'pattern' | 'image
 
 export type TeachersLayout = 'grid' | 'carousel' | 'coverflow' | 'preview' | 'list';
 
+export type CardLayout = 'grid' | 'carousel' | 'coverflow' | 'spotlight' | 'list';
+
 export type SectionKind =
   | 'hero'
   | 'profile'
@@ -96,6 +98,10 @@ export interface SiteConfig {
   bgColorAccent: string;
   bgGradientAngle: number;
   teachersLayout: TeachersLayout;
+  majorsLayout: CardLayout;
+  newsLayout: CardLayout;
+  videosLayout: CardLayout;
+  activitiesLayout: CardLayout;
 }
 
 export interface HomeSection {

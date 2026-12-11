@@ -4,6 +4,7 @@ import { ThemeConceptMeta } from '../../config/themes';
 import { HomeSection, LayoutStyle, NewsArticle, SiteConfig } from '../../types/school';
 import { filterNewsArticles } from '../../utils/contentHelpers';
 import { SmartImage } from '../common/SmartImage';
+import { CardLayout, CardLayoutCard } from './CardLayout';
 import { RevealBlock, StaggerCard } from './MotionPrimitives';
 
 interface NewsSectionProps {
@@ -153,6 +154,29 @@ export function NewsSection({
               Tidak ada berita yang cocok dengan kata kunci atau kategori pilihan Anda.
             </p>
           </div>
+        ) : config.newsLayout && config.newsLayout !== 'grid' ? (
+          <CardLayout
+            cards={filtered.map((a): CardLayoutCard => ({
+              id: a.id,
+              image: a.imageUrl,
+              imageAlt: a.title,
+              badge: (
+                <span className={`inline-flex self-start text-[11px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-md bg-black/5 ${theme.textMuted}`}>
+                  {a.category}{a.isHeadline ? ' · Headline' : ''}
+                </span>
+              ),
+              title: a.title,
+              subtitle: a.summary,
+              meta: <>{a.publishedDate} · {a.readTime} · {a.author}</>,
+            }))}
+            layout={config.newsLayout}
+            config={config}
+            theme={theme}
+            onSelect={(id) => { const a = filtered.find((n) => n.id === id); if (a) onSelectNews(a); }}
+            aspectClass="aspect-[16/10]"
+            lgCols={3}
+            actionLabel="Baca Artikel"
+          />
         ) : (
           <div className="space-y-8">
             {/* Tier 1: Lead Story (1.3x+ visual salience) */}

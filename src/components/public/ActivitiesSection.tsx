@@ -1,8 +1,8 @@
-import { ArrowRight } from 'lucide-react';
+import { Trophy } from 'lucide-react';
 import { ThemeConceptMeta } from '../../config/themes';
 import { ActivityItem, HomeSection, LayoutStyle, SiteConfig } from '../../types/school';
-import { SmartImage } from '../common/SmartImage';
-import { RevealBlock, StaggerCard } from './MotionPrimitives';
+import { CardLayout, CardLayoutCard } from './CardLayout';
+import { RevealBlock } from './MotionPrimitives';
 
 interface ActivitiesSectionProps {
   section: HomeSection;
@@ -18,10 +18,23 @@ export function ActivitiesSection({
   activities,
   config,
   theme,
-  layoutStyle,
   onSelectActivity,
 }: ActivitiesSectionProps) {
   const sorted = [...activities].sort((a, b) => a.order - b.order);
+  const cards: CardLayoutCard[] = sorted.map((a) => ({
+    id: a.id,
+    image: a.imageUrl,
+    imageAlt: a.name,
+    badge: (
+      <span className={`inline-flex self-start items-center gap-1 text-[11px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-md bg-black/5 ${theme.textMuted}`}>
+        <Trophy className="w-3 h-3" aria-hidden="true" /> {a.category}
+      </span>
+    ),
+    title: a.name,
+    subtitle: a.achievement ? `Prestasi: ${a.achievement}` : undefined,
+    meta: <>{a.schedule} · Pembina: {a.advisor}</>,
+  }));
+  const byId = new Map(sorted.map((a) => [a.id, a]));
 
   return (
     <section
@@ -30,78 +43,21 @@ export function ActivitiesSection({
     >
       <div className="max-w-7xl mx-auto">
         <RevealBlock config={config} index={0} className="max-w-2xl mb-10">
-          <p className={`text-xs font-semibold uppercase tracking-wider mb-2 ${theme.textMuted}`}>
-            Kehidupan Kampus
-          </p>
-          <h2 className={`text-2xl sm:text-4xl font-bold text-balance ${theme.headingFontClass}`}>
-            {section.title}
-          </h2>
-          {section.subtitle && (
-            <p className={`mt-3 text-base leading-relaxed ${theme.textMuted}`}>
-              {section.subtitle}
-            </p>
-          )}
+          <p className={`text-xs font-semibold uppercase tracking-wider mb-2 ${theme.textMuted}`}>Kehidupan Kampus</p>
+          <h2 className={`text-2xl sm:text-4xl font-bold text-balance ${theme.headingFontClass}`}>{section.title}</h2>
+          {section.subtitle && <p className={`mt-3 text-base leading-relaxed ${theme.textMuted}`}>{section.subtitle}</p>}
         </RevealBlock>
 
-        {sorted.length === 0 ? (
-          <div className={`p-8 text-center ${theme.cardClass}`}>
-            <p className={`text-sm ${theme.textMuted}`}>
-              Belum ada kegiatan siswa yang terdaftar.
-            </p>
-          </div>
-        ) : (
-          <div
-            className={`grid grid-cols-1 ${
-              layoutStyle === 'split-screen' ? 'lg:grid-cols-2' : 'md:grid-cols-2 lg:grid-cols-4'
-            } gap-6`}
-          >
-            {sorted.map((item, idx) => (
-              <StaggerCard
-                key={item.id}
-                config={config}
-                index={idx}
-                className={`overflow-hidden flex flex-col justify-between ${theme.cardClass}`}
-              >
-                <div>
-                  <div className="aspect-[4/3] overflow-hidden">
-                    <SmartImage
-                      src={item.imageUrl}
-                      alt={item.name}
-                      imageEffect={config.animHeroImageEffect}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <div className="p-6">
-                    <p className={`text-xs font-medium mb-2 ${theme.textMuted}`}>
-                      {item.category} · {item.schedule}
-                    </p>
-                    <h3 className={`text-lg font-bold mb-2 ${theme.headingFontClass}`}>
-                      {item.name}
-                    </h3>
-                    {item.achievement && (
-                      <p className="text-xs font-semibold mb-2">
-                        Capaian: {item.achievement}
-                      </p>
-                    )}
-                    <p className={`text-xs ${theme.textMuted}`}>
-                      Pembina: {item.advisor}
-                    </p>
-                  </div>
-                </div>
-                <div className="px-6 pb-6 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => onSelectActivity(item)}
-                    className="text-sm font-semibold inline-flex items-center gap-1.5 underline underline-offset-4 cursor-pointer"
-                  >
-                    <span>Detail Kegiatan</span>
-                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                  </button>
-                </div>
-              </StaggerCard>
-            ))}
-          </div>
-        )}
+        <CardLayout
+          cards={cards}
+          layout={config.activitiesLayout || 'grid'}
+          config={config}
+          theme={theme}
+          onSelect={(id) => { const a = byId.get(id); if (a) onSelectActivity(a); }}
+          aspectClass="aspect-[4/3]"
+          lgCols={4}
+          actionLabel="Detail Kegiatan"
+        />
       </div>
     </section>
   );
