@@ -45,7 +45,7 @@ export type TeachersLayout = 'grid' | 'carousel' | 'coverflow' | 'preview' | 'li
 
 export type CardLayout = 'grid' | 'carousel' | 'coverflow' | 'spotlight' | 'list';
 
-export type HeroTransition = 'fade' | 'slide' | 'zoom' | 'flip' | 'blur';
+export type HeroTransition = 'fade' | 'slide' | 'zoom' | 'flip' | 'blur' | 'kenburns';
 
 export type SectionKind =
   | 'hero'

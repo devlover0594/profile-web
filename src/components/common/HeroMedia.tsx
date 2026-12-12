@@ -36,6 +36,12 @@ function variantsFor(effect: HeroTransition, dir: number) {
         animate: { opacity: 1, filter: 'blur(0px)', scale: 1 },
         exit: { opacity: 0, filter: 'blur(18px)', scale: 0.98 },
       };
+    case 'kenburns':
+      return {
+        initial: { opacity: 0, scale: 1.02, x: '2%' },
+        animate: { opacity: 1, scale: 1.14, x: '-2%' },
+        exit: { opacity: 0 },
+      };
     case 'fade':
     default:
       return {
@@ -99,6 +105,15 @@ export function HeroMedia({ config, alt, roundedClass = '' }: HeroMediaProps) {
   const multi = slides.length > 1;
   const effect: HeroTransition = reduce ? 'fade' : config.heroTransition || 'fade';
   const dur = reduce ? 0.3 : effect === 'slide' || effect === 'flip' ? 0.7 : 0.8;
+  const dwell = Math.max(6, config.heroInterval || 5);
+  const transitionCfg =
+    effect === 'kenburns'
+      ? {
+          default: { duration: 0.8, ease: 'easeOut' as const },
+          scale: { duration: dwell, ease: 'linear' as const },
+          x: { duration: dwell, ease: 'linear' as const },
+        }
+      : { duration: dur, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] };
   const v = variantsFor(effect, direction);
 
   return (
@@ -115,7 +130,7 @@ export function HeroMedia({ config, alt, roundedClass = '' }: HeroMediaProps) {
           initial={v.initial}
           animate={v.animate}
           exit={v.exit}
-          transition={{ duration: dur, ease: [0.22, 1, 0.36, 1] }}
+          transition={transitionCfg}
           style={{ transformStyle: 'preserve-3d' }}
         >
           <SmartImage

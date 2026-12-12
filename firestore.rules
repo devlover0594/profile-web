@@ -146,7 +146,7 @@ service cloud.firestore {
       data.heroInterval is number && data.heroInterval >= 2 && data.heroInterval <= 30 &&
       data.heroShowArrows is bool &&
       data.heroShowDots is bool &&
-      data.heroTransition in ['fade', 'slide', 'zoom', 'flip', 'blur'] &&
+      data.heroTransition in ['fade', 'slide', 'zoom', 'flip', 'blur', 'kenburns'] &&
       data.updatedAt == request.time;
     }
 

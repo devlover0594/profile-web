@@ -319,7 +319,7 @@ export function normalizeSiteConfig(
         : defaults.heroInterval,
     heroShowArrows: typeof raw.heroShowArrows === 'boolean' ? raw.heroShowArrows : defaults.heroShowArrows,
     heroShowDots: typeof raw.heroShowDots === 'boolean' ? raw.heroShowDots : defaults.heroShowDots,
-    heroTransition: ['fade', 'slide', 'zoom', 'flip', 'blur'].includes(String(raw.heroTransition || ''))
+    heroTransition: ['fade', 'slide', 'zoom', 'flip', 'blur', 'kenburns'].includes(String(raw.heroTransition || ''))
       ? (raw.heroTransition as SiteConfig['heroTransition'])
       : defaults.heroTransition,
   };

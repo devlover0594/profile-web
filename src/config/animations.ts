@@ -141,4 +141,5 @@ export const HERO_TRANSITION_LIST: AnimationOptionMeta<HeroTransition>[] = [
   { id: 'zoom', name: 'Zoom', description: 'Slide masuk dengan efek pembesaran halus.' },
   { id: 'flip', name: 'Balik 3D', description: 'Slide berputar 3D seperti membalik kartu.' },
   { id: 'blur', name: 'Fokus Blur', description: 'Transisi dari kabur ke tajam yang sinematik.' },
+  { id: 'kenburns', name: 'Ken Burns', description: 'Zoom & geser pelan pada tiap slide (efek sinematik).' },
 ];
