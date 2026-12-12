@@ -334,15 +334,21 @@ export function AdminPortal({
 
   const handleSaveSchoolInfo = async (e: React.FormEvent) => {
     e.preventDefault();
+    const firstSlide = (infoDraft.heroSlides || []).find(Boolean) || '';
+    const nextConfig: SiteConfig = {
+      ...infoDraft,
+      // Keep the single hero image in sync with the first slide (fallback/preview).
+      heroImageUrl: firstSlide || infoDraft.heroImageUrl,
+    };
     const nextData: SchoolDataState = {
       ...data,
-      config: infoDraft,
+      config: nextConfig,
     };
     await commitState(
       nextData,
       {
-        firestore: () => saveSiteConfigToFirestore(infoDraft),
-        server: () => saveSiteConfigToServer(infoDraft),
+        firestore: () => saveSiteConfigToFirestore(nextConfig),
+        server: () => saveSiteConfigToServer(nextConfig),
       },
       'Informasi dasar sekolah disimpan'
     );
@@ -1246,16 +1252,7 @@ export function AdminPortal({
                   />
                 </div>
 
-                <MediaSelectField
-                  label="Gambar Latar / Banner Utama (Hero)"
-                  value={infoDraft.heroImageUrl}
-                  onChange={(url) =>
-                    setInfoDraft({ ...infoDraft, heroImageUrl: url })
-                  }
-                  mediaItems={data.media}
-                />
-
-                {/* Hero / Banner slideshow editor */}
+                {/* Hero / Banner slideshow editor (satu-satunya kontrol hero) */}
                 <div className="p-4 border border-slate-200 dark:border-slate-700 rounded-xl space-y-3 bg-slate-50/60 dark:bg-slate-950/40">
                   <div className="flex items-center justify-between gap-3 flex-wrap">
                     <div>
@@ -1263,32 +1260,20 @@ export function AdminPortal({
                         Banner / Slideshow Hero
                       </p>
                       <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                        Atur beberapa gambar banner agar tampil bergantian (slide) di
-                        halaman. Jika kosong, hero memakai satu gambar utama di atas.
+                        Kelola beberapa gambar banner yang tampil bergantian (slide) di
+                        halaman utama. Urutan pertama = gambar hero.
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
-                        disabled={!infoDraft.heroImageUrl}
                         onClick={() =>
                           setInfoDraft({
                             ...infoDraft,
-                            heroSlides: Array.from(
-                              new Set([...(infoDraft.heroSlides || []), infoDraft.heroImageUrl])
-                            ),
-                          })
-                        }
-                        className="px-3 py-1.5 text-xs font-medium border border-slate-300 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-50"
-                      >
-                        + Pakai Gambar Hero Utama
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setInfoDraft({
-                            ...infoDraft,
-                            heroSlides: [...(infoDraft.heroSlides || []), infoDraft.heroImageUrl || ''],
+                            heroSlides: [
+                              ...(infoDraft.heroSlides || []),
+                              data.media[0]?.url || '/src/assets/images/smkn2pwk/slider/1794748345_6Wf03paV.webp',
+                            ],
                           })
                         }
                         className="px-3 py-1.5 text-xs font-semibold bg-slate-900 dark:bg-blue-600 text-white rounded-lg hover:bg-slate-800 dark:hover:bg-blue-700 cursor-pointer"
@@ -1300,7 +1285,7 @@ export function AdminPortal({
 
                   {(infoDraft.heroSlides || []).length === 0 ? (
                     <p className="text-xs text-slate-500 dark:text-slate-400 italic">
-                      Belum ada slide — hero menampilkan satu gambar utama saja.
+                      Belum ada slide. Klik "Tambah Slide" lalu pilih gambar dari Storage.
                     </p>
                   ) : (
                     <div className="space-y-3">
