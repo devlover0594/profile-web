@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { SiteConfig } from '../../types/school';
+import { HeroTransition, SiteConfig } from '../../types/school';
 import { SmartImage } from '../common/SmartImage';
 
 interface HeroMediaProps {
@@ -10,10 +10,47 @@ interface HeroMediaProps {
   roundedClass?: string;
 }
 
+function variantsFor(effect: HeroTransition, dir: number) {
+  switch (effect) {
+    case 'slide':
+      return {
+        initial: { opacity: 1, x: dir >= 0 ? '100%' : '-100%' },
+        animate: { opacity: 1, x: 0 },
+        exit: { opacity: 1, x: dir >= 0 ? '-100%' : '100%' },
+      };
+    case 'zoom':
+      return {
+        initial: { opacity: 0, scale: 1.18 },
+        animate: { opacity: 1, scale: 1 },
+        exit: { opacity: 0, scale: 0.9 },
+      };
+    case 'flip':
+      return {
+        initial: { opacity: 0, rotateY: dir >= 0 ? 85 : -85 },
+        animate: { opacity: 1, rotateY: 0 },
+        exit: { opacity: 0, rotateY: dir >= 0 ? -85 : 85 },
+      };
+    case 'blur':
+      return {
+        initial: { opacity: 0, filter: 'blur(18px)', scale: 1.04 },
+        animate: { opacity: 1, filter: 'blur(0px)', scale: 1 },
+        exit: { opacity: 0, filter: 'blur(18px)', scale: 0.98 },
+      };
+    case 'fade':
+    default:
+      return {
+        initial: { opacity: 0 },
+        animate: { opacity: 1 },
+        exit: { opacity: 0 },
+      };
+  }
+}
+
 /**
- * Hero banner gallery: crossfades between config.heroSlides (falls back to a
- * single config.heroImageUrl). Supports autoplay, arrows and dots. Honours
- * prefers-reduced-motion by disabling autoplay but keeping a gentle crossfade.
+ * Hero banner gallery with configurable transition effect (fade / slide / zoom /
+ * flip / blur), autoplay (pause on hover), arrows and dots. Falls back to a single
+ * config.heroImageUrl when no slides are set. Honours prefers-reduced-motion by
+ * softening to a gentle fade with shorter duration.
  */
 export function HeroMedia({ config, alt, roundedClass = '' }: HeroMediaProps) {
   const reduce = useReducedMotion();
@@ -25,10 +62,10 @@ export function HeroMedia({ config, alt, roundedClass = '' }: HeroMediaProps) {
   ).filter(Boolean);
 
   const [index, setIndex] = useState(0);
+  const [direction, setDirection] = useState(1);
   const [paused, setPaused] = useState(false);
   const timerRef = useRef<number | null>(null);
 
-  // Keep index in range if the slide list changes (e.g. admin edits).
   useEffect(() => {
     setIndex((i) => (i >= slides.length ? 0 : i));
   }, [slides.length]);
@@ -37,6 +74,7 @@ export function HeroMedia({ config, alt, roundedClass = '' }: HeroMediaProps) {
     if (reduce || paused || slides.length <= 1 || !config.heroAutoplay) return;
     const ms = Math.max(2, config.heroInterval || 5) * 1000;
     timerRef.current = window.setInterval(() => {
+      setDirection(1);
       setIndex((i) => (i + 1) % slides.length);
     }, ms);
     return () => {
@@ -50,33 +88,45 @@ export function HeroMedia({ config, alt, roundedClass = '' }: HeroMediaProps) {
     );
   }
 
-  const go = (dir: number) => setIndex((i) => (i + dir + slides.length) % slides.length);
+  const go = (dir: number) => {
+    setDirection(dir);
+    setIndex((i) => (i + dir + slides.length) % slides.length);
+  };
+  const to = (target: number) => {
+    setDirection(target >= index ? 1 : -1);
+    setIndex(target);
+  };
   const multi = slides.length > 1;
+  const effect: HeroTransition = reduce ? 'fade' : config.heroTransition || 'fade';
+  const dur = reduce ? 0.3 : effect === 'slide' || effect === 'flip' ? 0.7 : 0.8;
+  const v = variantsFor(effect, direction);
 
   return (
     <div
       className={`relative w-full h-full overflow-hidden ${roundedClass}`}
+      style={{ perspective: '1400px' }}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      {slides.map((url, i) => (
+      <AnimatePresence initial={false} mode="sync" custom={direction}>
         <motion.div
-          key={`${url}-${i}`}
+          key={index}
           className="absolute inset-0"
-          initial={false}
-          animate={{ opacity: i === index ? 1 : 0 }}
-          transition={{ duration: reduce ? 0.3 : 0.9, ease: 'easeInOut' }}
-          aria-hidden={i !== index}
+          initial={v.initial}
+          animate={v.animate}
+          exit={v.exit}
+          transition={{ duration: dur, ease: [0.22, 1, 0.36, 1] }}
+          style={{ transformStyle: 'preserve-3d' }}
         >
           <SmartImage
-            src={url}
-            alt={multi ? `${alt} — gambar ${i + 1} dari ${slides.length}` : alt}
+            src={slides[index]}
+            alt={multi ? `${alt} — gambar ${index + 1} dari ${slides.length}` : alt}
             imageEffect={config.animHeroImageEffect}
             isHero
             className="w-full h-full object-cover"
           />
         </motion.div>
-      ))}
+      </AnimatePresence>
 
       {multi && config.heroShowArrows && (
         <>
@@ -106,7 +156,7 @@ export function HeroMedia({ config, alt, roundedClass = '' }: HeroMediaProps) {
               key={i}
               type="button"
               aria-label={`Ke slide ${i + 1}`}
-              onClick={() => setIndex(i)}
+              onClick={() => to(i)}
               className={`h-2 rounded-full transition-all ${i === index ? 'w-6 bg-white' : 'w-2 bg-white/55 hover:bg-white/80'}`}
             />
           ))}

@@ -2,6 +2,7 @@ import {
   AnimationSpeed,
   EntranceEffect,
   HeroImageEffect,
+  HeroTransition,
   LoadingEffect,
 } from '../types/school';
 
@@ -132,4 +133,12 @@ export const ANIMATION_SPEED_LIST: AnimationOptionMeta<AnimationSpeed>[] = [
     name: 'Lambat & Sinematik',
     description: 'Transisi lembut (~700ms) dengan jeda berurutan lebih terasa.',
   },
+];
+
+export const HERO_TRANSITION_LIST: AnimationOptionMeta<HeroTransition>[] = [
+  { id: 'fade', name: 'Layar Pudar', description: 'Slide lama memudar lalu slide baru muncul.' },
+  { id: 'slide', name: 'Geser', description: 'Slide bergeser horizontal searah navigasi.' },
+  { id: 'zoom', name: 'Zoom', description: 'Slide masuk dengan efek pembesaran halus.' },
+  { id: 'flip', name: 'Balik 3D', description: 'Slide berputar 3D seperti membalik kartu.' },
+  { id: 'blur', name: 'Fokus Blur', description: 'Transisi dari kabur ke tajam yang sinematik.' },
 ];

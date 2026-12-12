@@ -60,7 +60,8 @@ export const DEFAULT_SCHOOL_DATA: SchoolDataState = {
     "heroAutoplay": true,
     "heroInterval": 5,
     "heroShowArrows": true,
-    "heroShowDots": true
+    "heroShowDots": true,
+    "heroTransition": "slide"
   },
   "sections": [
     {

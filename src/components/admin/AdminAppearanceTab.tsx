@@ -6,6 +6,7 @@ import {
   ANIMATION_SPEED_LIST,
   ENTRANCE_EFFECT_LIST,
   HERO_IMAGE_EFFECT_LIST,
+  HERO_TRANSITION_LIST,
   LOADING_EFFECT_LIST,
 } from '../../config/animations';
 import {
@@ -1020,6 +1021,34 @@ export function AdminAppearanceTab({
                     placeholder="/src/assets/images/... atau https://..."
                   />
                 </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+            Efek Transisi Slide
+          </p>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+            {HERO_TRANSITION_LIST.map((opt) => {
+              const active = (config.heroTransition || 'fade') === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  disabled={saving}
+                  aria-pressed={active}
+                  onClick={() => onUpdateConfigPatch({ heroTransition: opt.id }, `Transisi hero "${opt.name}" diterapkan`)}
+                  className={`text-left p-3 rounded-lg border transition-all cursor-pointer ${
+                    active
+                      ? 'border-blue-700 dark:border-blue-500 bg-blue-50/50 dark:bg-blue-950/40 ring-2 ring-blue-700/20 dark:ring-blue-500/30'
+                      : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700'
+                  }`}
+                >
+                  <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{opt.name}</p>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5 leading-snug">{opt.description}</p>
+                </button>
               );
             })}
           </div>

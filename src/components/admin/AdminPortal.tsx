@@ -25,6 +25,7 @@ import {
   X,
 } from 'lucide-react';
 import { LAYOUT_STYLES, THEME_CONCEPTS } from '../../config/themes';
+import { HERO_TRANSITION_LIST } from '../../config/animations';
 import { DEFAULT_SCHOOL_DATA } from '../../data/seedData';
 import {
   auth,
@@ -1353,6 +1354,33 @@ export function AdminPortal({
                       })}
                     </div>
                   )}
+
+                  <div className="space-y-2">
+                    <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                      Efek Transisi Slide
+                    </p>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+                      {HERO_TRANSITION_LIST.map((opt) => {
+                        const active = (infoDraft.heroTransition || 'fade') === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() => setInfoDraft({ ...infoDraft, heroTransition: opt.id })}
+                            className={`text-left p-2.5 rounded-lg border transition-all cursor-pointer ${
+                              active
+                                ? 'border-blue-700 dark:border-blue-500 bg-blue-50/50 dark:bg-blue-950/40 ring-2 ring-blue-700/20 dark:ring-blue-500/30'
+                                : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-600'
+                            }`}
+                          >
+                            <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">{opt.name}</p>
+                            <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">{opt.description}</p>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                     <div className="flex flex-wrap gap-4">

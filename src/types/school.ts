@@ -45,6 +45,8 @@ export type TeachersLayout = 'grid' | 'carousel' | 'coverflow' | 'preview' | 'li
 
 export type CardLayout = 'grid' | 'carousel' | 'coverflow' | 'spotlight' | 'list';
 
+export type HeroTransition = 'fade' | 'slide' | 'zoom' | 'flip' | 'blur';
+
 export type SectionKind =
   | 'hero'
   | 'profile'
@@ -107,6 +109,7 @@ export interface SiteConfig {
   heroInterval: number;
   heroShowArrows: boolean;
   heroShowDots: boolean;
+  heroTransition: HeroTransition;
 }
 
 export interface HomeSection {
