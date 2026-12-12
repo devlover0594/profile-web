@@ -1255,6 +1255,159 @@ export function AdminPortal({
                   mediaItems={data.media}
                 />
 
+                {/* Hero / Banner slideshow editor */}
+                <div className="p-4 border border-slate-200 dark:border-slate-700 rounded-xl space-y-3 bg-slate-50/60 dark:bg-slate-950/40">
+                  <div className="flex items-center justify-between gap-3 flex-wrap">
+                    <div>
+                      <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                        Banner / Slideshow Hero
+                      </p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        Atur beberapa gambar banner agar tampil bergantian (slide) di
+                        halaman. Jika kosong, hero memakai satu gambar utama di atas.
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={!infoDraft.heroImageUrl}
+                        onClick={() =>
+                          setInfoDraft({
+                            ...infoDraft,
+                            heroSlides: Array.from(
+                              new Set([...(infoDraft.heroSlides || []), infoDraft.heroImageUrl])
+                            ),
+                          })
+                        }
+                        className="px-3 py-1.5 text-xs font-medium border border-slate-300 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-50"
+                      >
+                        + Pakai Gambar Hero Utama
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setInfoDraft({
+                            ...infoDraft,
+                            heroSlides: [...(infoDraft.heroSlides || []), infoDraft.heroImageUrl || ''],
+                          })
+                        }
+                        className="px-3 py-1.5 text-xs font-semibold bg-slate-900 dark:bg-blue-600 text-white rounded-lg hover:bg-slate-800 dark:hover:bg-blue-700 cursor-pointer"
+                      >
+                        Tambah Slide
+                      </button>
+                    </div>
+                  </div>
+
+                  {(infoDraft.heroSlides || []).length === 0 ? (
+                    <p className="text-xs text-slate-500 dark:text-slate-400 italic">
+                      Belum ada slide — hero menampilkan satu gambar utama saja.
+                    </p>
+                  ) : (
+                    <div className="space-y-3">
+                      {(infoDraft.heroSlides || []).map((url, i) => {
+                        const arr = [...(infoDraft.heroSlides || [])];
+                        const setArr = (next: string[]) => setInfoDraft({ ...infoDraft, heroSlides: next });
+                        return (
+                          <div
+                            key={i}
+                            className="p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg space-y-2"
+                          >
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                                Slide #{i + 1}
+                              </span>
+                              <div className="flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  aria-label="Naikkan slide"
+                                  disabled={i === 0}
+                                  onClick={() => {
+                                    const a = [...arr];
+                                    [a[i - 1], a[i]] = [a[i], a[i - 1]];
+                                    setArr(a);
+                                  }}
+                                  className="px-2 py-1 text-xs border border-slate-200 dark:border-slate-700 rounded-md disabled:opacity-40 cursor-pointer"
+                                >
+                                  ↑
+                                </button>
+                                <button
+                                  type="button"
+                                  aria-label="Turunkan slide"
+                                  disabled={i === arr.length - 1}
+                                  onClick={() => {
+                                    const a = [...arr];
+                                    [a[i + 1], a[i]] = [a[i], a[i + 1]];
+                                    setArr(a);
+                                  }}
+                                  className="px-2 py-1 text-xs border border-slate-200 dark:border-slate-700 rounded-md disabled:opacity-40 cursor-pointer"
+                                >
+                                  ↓
+                                </button>
+                                <button
+                                  type="button"
+                                  aria-label="Hapus slide"
+                                  onClick={() => setArr(arr.filter((_, x) => x !== i))}
+                                  className="px-2 py-1 text-xs border border-red-200 dark:border-red-900 text-red-700 dark:text-red-400 rounded-md hover:bg-red-50 dark:hover:bg-red-950/40 cursor-pointer"
+                                >
+                                  Hapus
+                                </button>
+                              </div>
+                            </div>
+                            <MediaSelectField
+                              label="Gambar Slide"
+                              value={url}
+                              onChange={(val) => {
+                                const a = [...arr];
+                                a[i] = val;
+                                setArr(a);
+                              }}
+                              mediaItems={data.media}
+                            />
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                    <div className="flex flex-wrap gap-4">
+                      {([
+                        { key: 'heroAutoplay', label: 'Putar Otomatis' },
+                        { key: 'heroShowArrows', label: 'Panah' },
+                        { key: 'heroShowDots', label: 'Titik' },
+                      ] as const).map((t) => (
+                        <label
+                          key={t.key}
+                          className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer select-none"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={Boolean(infoDraft[t.key])}
+                            onChange={(e) => setInfoDraft({ ...infoDraft, [t.key]: e.target.checked })}
+                            className="w-4 h-4 rounded border-slate-300 dark:border-slate-700 accent-blue-700"
+                          />
+                          <span>{t.label}</span>
+                        </label>
+                      ))}
+                    </div>
+                    <div>
+                      <label className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                        <span>Jeda Antar Slide</span>
+                        <span className="tabular-nums">{infoDraft.heroInterval} detik</span>
+                      </label>
+                      <input
+                        type="range"
+                        min={2}
+                        max={30}
+                        step={1}
+                        value={infoDraft.heroInterval}
+                        onChange={(e) => setInfoDraft({ ...infoDraft, heroInterval: Number(e.target.value) })}
+                        className="w-full accent-blue-700 cursor-pointer"
+                      />
+                    </div>
+                  </div>
+                </div>
+
                 <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
