@@ -64,6 +64,7 @@ service cloud.firestore {
         'bgColorFrom', 'bgColorTo', 'bgColorAccent', 'bgGradientAngle',
         'teachersLayout',
         'majorsLayout', 'newsLayout', 'videosLayout', 'activitiesLayout',
+        'heroSlides', 'heroAutoplay', 'heroInterval', 'heroShowArrows', 'heroShowDots',
         'updatedAt'
       ]) && data.keys().hasOnly([
         'schoolName', 'tagline', 'heroTitle', 'heroSubtitle', 'heroImageUrl',
@@ -79,6 +80,7 @@ service cloud.firestore {
         'bgColorFrom', 'bgColorTo', 'bgColorAccent', 'bgGradientAngle',
         'teachersLayout',
         'majorsLayout', 'newsLayout', 'videosLayout', 'activitiesLayout',
+        'heroSlides', 'heroAutoplay', 'heroInterval', 'heroShowArrows', 'heroShowDots',
         'updatedAt'
       ]) &&
       isValidString(data.schoolName, 2, 120) &&
@@ -138,6 +140,12 @@ service cloud.firestore {
       data.newsLayout in ['grid', 'carousel', 'coverflow', 'spotlight', 'list'] &&
       data.videosLayout in ['grid', 'carousel', 'coverflow', 'spotlight', 'list'] &&
       data.activitiesLayout in ['grid', 'carousel', 'coverflow', 'spotlight', 'list'] &&
+      data.heroSlides is list && data.heroSlides.size() <= 10 &&
+        (data.heroSlides.size() == 0 || data.heroSlides[0] is string) &&
+      data.heroAutoplay is bool &&
+      data.heroInterval is number && data.heroInterval >= 2 && data.heroInterval <= 30 &&
+      data.heroShowArrows is bool &&
+      data.heroShowDots is bool &&
       data.updatedAt == request.time;
     }
 

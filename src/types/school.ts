@@ -102,6 +102,11 @@ export interface SiteConfig {
   newsLayout: CardLayout;
   videosLayout: CardLayout;
   activitiesLayout: CardLayout;
+  heroSlides: string[];
+  heroAutoplay: boolean;
+  heroInterval: number;
+  heroShowArrows: boolean;
+  heroShowDots: boolean;
 }
 
 export interface HomeSection {

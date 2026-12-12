@@ -3,7 +3,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { ArrowRight } from 'lucide-react';
 import { ThemeConceptMeta } from '../../config/themes';
 import { LayoutStyle, NewsArticle, SiteConfig } from '../../types/school';
-import { SmartImage } from '../common/SmartImage';
+import { HeroMedia } from '../common/HeroMedia';
 import { AnimatedStatValue, RevealBlock, StaggerCard } from './MotionPrimitives';
 
 interface HeroSectionProps {
@@ -86,13 +86,9 @@ export function HeroSection({
                 immediatelyVisible
                 className={`col-span-2 overflow-hidden relative min-h-[240px] ${theme.cardClass}`}
               >
-                <SmartImage
-                  src={config.heroImageUrl}
-                  alt={config.schoolName}
-                  imageEffect={config.animHeroImageEffect}
-                  isHero
-                  className="w-full h-full object-cover min-h-[240px]"
-                />
+                <div className="absolute inset-0">
+                  <HeroMedia config={config} alt={config.schoolName} />
+                </div>
                 <div className="absolute inset-0 z-20 bg-gradient-to-t from-black/75 via-black/20 to-transparent flex items-end p-5 pointer-events-none">
                   <p className="text-white text-sm font-medium">
                     {config.tagline}
@@ -222,13 +218,7 @@ export function HeroSection({
               className={`overflow-hidden relative min-h-[340px] lg:min-h-[480px] ${theme.cardClass}`}
             >
               <motion.div style={{ y: parallaxY }} className="w-full h-full">
-                <SmartImage
-                  src={config.heroImageUrl}
-                  alt={config.schoolName}
-                  imageEffect={config.animHeroImageEffect}
-                  isHero
-                  className="w-full h-full lg:h-full object-cover min-h-[340px]"
-                />
+                <HeroMedia config={config} alt={config.schoolName} />
               </motion.div>
               <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black/80 via-black/35 to-transparent p-6 pointer-events-none">
                 <p className="text-white text-sm font-medium">{config.ppdbStatus}</p>
@@ -312,14 +302,8 @@ export function HeroSection({
               immediatelyVisible
               className={`lg:col-span-9 overflow-hidden relative min-h-[320px] sm:min-h-[440px] ${theme.cardClass}`}
             >
-              <motion.div style={{ y: parallaxY }} className="w-full h-full">
-                <SmartImage
-                  src={config.heroImageUrl}
-                  alt={config.schoolName}
-                  imageEffect={config.animHeroImageEffect}
-                  isHero
-                  className="w-full h-[360px] sm:h-[460px] object-cover"
-                />
+              <motion.div style={{ y: parallaxY }} className="w-full h-[360px] sm:h-[460px]">
+                <HeroMedia config={config} alt={config.schoolName} />
               </motion.div>
             </RevealBlock>
             <StaggerCard
@@ -364,15 +348,9 @@ export function HeroSection({
       <div className="relative overflow-hidden min-h-[460px] sm:min-h-[540px] flex items-end">
         <motion.div
           style={{ y: parallaxY }}
-          className="absolute inset-0 -top-12 -bottom-12 pointer-events-none"
+          className="absolute inset-0 -top-12 -bottom-12"
         >
-          <SmartImage
-            src={config.heroImageUrl}
-            alt={config.schoolName}
-            imageEffect={config.animHeroImageEffect}
-            isHero
-            className="w-full h-full object-cover"
-          />
+          <HeroMedia config={config} alt={config.schoolName} />
         </motion.div>
         <div
           className="absolute inset-0 z-10 bg-gradient-to-t from-black/85 via-black/50 to-black/25 pointer-events-none"

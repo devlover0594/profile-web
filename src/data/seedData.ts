@@ -49,7 +49,18 @@ export const DEFAULT_SCHOOL_DATA: SchoolDataState = {
     "majorsLayout": "grid",
     "newsLayout": "grid",
     "videosLayout": "grid",
-    "activitiesLayout": "grid"
+    "activitiesLayout": "grid",
+    "heroSlides": [
+      "/src/assets/images/smkn2pwk/slider/1794748345_6Wf03paV.webp",
+      "/src/assets/images/smkn2pwk/slider/1794748288_UZfYNYti.webp",
+      "/src/assets/images/smkn2pwk/slider/1794748439_xeeGOYer.webp",
+      "/src/assets/images/smkn2pwk/slider/1796137975_CeuZ3gpR.webp",
+      "/src/assets/images/smkn2pwk/slider/1794748256_M9S0rkAZ.webp"
+    ],
+    "heroAutoplay": true,
+    "heroInterval": 5,
+    "heroShowArrows": true,
+    "heroShowDots": true
   },
   "sections": [
     {

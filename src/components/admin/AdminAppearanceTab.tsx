@@ -905,6 +905,166 @@ export function AdminAppearanceTab({
           </div>
         </div>
       </section>
+
+      {/* 5. Hero / Banner Slide */}
+      <section className="space-y-4 pt-6 border-t border-slate-200 dark:border-slate-800">
+        <div>
+          <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+            5. Hero / Banner Slide
+          </h3>
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
+            Tampilkan beberapa gambar pada banner utama sebagai slideshow. Jika kosong,
+            hero memakai satu "Gambar Hero Utama" dari tab Info Dasar.
+          </p>
+        </div>
+
+        <div className="space-y-3">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+              Daftar Slide ({(config.heroSlides || []).length})
+            </p>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={saving || !config.heroImageUrl}
+                onClick={() =>
+                  onUpdateConfigPatch(
+                    { heroSlides: Array.from(new Set([...(config.heroSlides || []), config.heroImageUrl])) },
+                    'Gambar hero utama ditambahkan ke slide'
+                  )
+                }
+                className="px-3 py-1.5 text-xs font-medium border border-slate-300 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-50"
+              >
+                + Gambar Hero Utama
+              </button>
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() =>
+                  onUpdateConfigPatch(
+                    { heroSlides: [...(config.heroSlides || []), config.heroImageUrl || ''] },
+                    'Slide baru ditambahkan'
+                  )
+                }
+                className="px-3 py-1.5 text-xs font-semibold bg-slate-900 dark:bg-blue-600 text-white rounded-lg hover:bg-slate-800 dark:hover:bg-blue-700 inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                Tambah Slide
+              </button>
+            </div>
+          </div>
+
+          {(config.heroSlides || []).length === 0 && (
+            <p className="text-xs text-slate-500 dark:text-slate-400 italic">
+              Belum ada slide. Hero memakai satu gambar utama.
+            </p>
+          )}
+
+          <div className="space-y-3">
+            {(config.heroSlides || []).map((url, i) => {
+              const setSlides = (next: string[]) =>
+                onUpdateConfigPatch({ heroSlides: next }, 'Slide hero diperbarui');
+              return (
+                <div
+                  key={i}
+                  className="p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl space-y-2"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Slide #{i + 1}</span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        aria-label="Naikkan slide"
+                        disabled={saving || i === 0}
+                        onClick={() => {
+                          const arr = [...(config.heroSlides || [])];
+                          [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]];
+                          setSlides(arr);
+                        }}
+                        className="px-2 py-1 text-xs border border-slate-200 dark:border-slate-700 rounded-md disabled:opacity-40 cursor-pointer"
+                      >
+                        ↑
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Turunkan slide"
+                        disabled={saving || i === (config.heroSlides || []).length - 1}
+                        onClick={() => {
+                          const arr = [...(config.heroSlides || [])];
+                          [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]];
+                          setSlides(arr);
+                        }}
+                        className="px-2 py-1 text-xs border border-slate-200 dark:border-slate-700 rounded-md disabled:opacity-40 cursor-pointer"
+                      >
+                        ↓
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Hapus slide"
+                        disabled={saving}
+                        onClick={() => setSlides((config.heroSlides || []).filter((_, x) => x !== i))}
+                        className="px-2 py-1 text-xs border border-red-200 dark:border-red-900 text-red-700 dark:text-red-400 rounded-md hover:bg-red-50 dark:hover:bg-red-950/40 cursor-pointer"
+                      >
+                        Hapus
+                      </button>
+                    </div>
+                  </div>
+                  <MediaSelectField
+                    label="Gambar Slide"
+                    value={url}
+                    onChange={(val) => {
+                      const arr = [...(config.heroSlides || [])];
+                      arr[i] = val;
+                      setSlides(arr);
+                    }}
+                    mediaItems={[]}
+                    placeholder="/src/assets/images/... atau https://..."
+                  />
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="flex flex-wrap gap-4 p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl">
+            {([
+              { key: 'heroAutoplay', label: 'Putar Otomatis' },
+              { key: 'heroShowArrows', label: 'Tombol Panah' },
+              { key: 'heroShowDots', label: 'Indikator Titik' },
+            ] as const).map((t) => {
+              const checked = Boolean(config[t.key]);
+              return (
+                <label key={t.key} className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    disabled={saving}
+                    onChange={(e) => onUpdateConfigPatch({ [t.key]: e.target.checked } as Partial<SiteConfig>, `${t.label} ${e.target.checked ? 'aktif' : 'nonaktif'}`)}
+                    className="w-4 h-4 rounded border-slate-300 dark:border-slate-700 accent-blue-700"
+                  />
+                  <span>{t.label}</span>
+                </label>
+              );
+            })}
+          </div>
+          <div className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl">
+            <label className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <span>Jeda Antar Slide</span>
+              <span className="tabular-nums">{config.heroInterval} detik</span>
+            </label>
+            <input
+              type="range"
+              min={2}
+              max={30}
+              step={1}
+              value={config.heroInterval}
+              disabled={saving}
+              onChange={(e) => onUpdateConfigPatch({ heroInterval: Number(e.target.value) }, 'Jeda slide hero diperbarui')}
+              className="w-full accent-blue-700 cursor-pointer"
+            />
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

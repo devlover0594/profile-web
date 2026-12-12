@@ -309,5 +309,15 @@ export function normalizeSiteConfig(
     activitiesLayout: isValidCardLayout(String(raw.activitiesLayout || ''))
       ? (raw.activitiesLayout as CardLayout)
       : defaults.activitiesLayout,
+    heroSlides: Array.isArray(raw.heroSlides)
+      ? raw.heroSlides.map((s) => String(s || '').trim()).filter(Boolean).slice(0, 10)
+      : defaults.heroSlides,
+    heroAutoplay: typeof raw.heroAutoplay === 'boolean' ? raw.heroAutoplay : defaults.heroAutoplay,
+    heroInterval:
+      typeof raw.heroInterval === 'number' && Number.isFinite(raw.heroInterval)
+        ? Math.max(2, Math.min(30, Math.round(raw.heroInterval)))
+        : defaults.heroInterval,
+    heroShowArrows: typeof raw.heroShowArrows === 'boolean' ? raw.heroShowArrows : defaults.heroShowArrows,
+    heroShowDots: typeof raw.heroShowDots === 'boolean' ? raw.heroShowDots : defaults.heroShowDots,
   };
 }
